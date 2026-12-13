@@ -1,0 +1,16 @@
+{
+  "name": "ลดน้ำหนักที่บ้าน",
+  "short_name": "ลดน้ำหนัก",
+  "description": "นับแคลอรี่อาหารไทย ออกกำลังกายที่บ้าน และกราฟน้ำหนัก",
+  "lang": "th",
+  "start_url": "./#today",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fbf9f6",
+  "theme_color": "#efe2d4",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
