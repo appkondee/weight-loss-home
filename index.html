@@ -17,7 +17,7 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#fbf9f6,#1c1a18);--ink:light-dark(#35302c,#ebe5de);--mute:light-dark(#77706a,#aaa199);
 --chili:light-dark(#efe2d4,#2c2724);--onchili:light-dark(#3d3631,#ece4dc);--plum:light-dark(#5b7472,#41595a);--lime:#d4e3c6;--acc:light-dark(#a86f5a,#d2a48f);
---card:light-dark(#f3eee8,#252220);--line:light-dark(#e4dbd1,#3b3531);--veg:#8fb08a}
+--card:light-dark(#f3eee8,#252220);--line:light-dark(#e4dbd1,#3b3531);--veg:#8fb08a;--mat:light-dark(#e6d3bf,#3a332e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
@@ -128,11 +128,14 @@ dialog::backdrop{background:rgba(20,16,14,.5)}
 .sw .bar.ok i{background:var(--veg)}
 .tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
 .tips .card b{font-family:Prompt,sans-serif;font-weight:600;font-size:18px;display:block;margin-bottom:4px}
-.sugs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:6px}
-.sug{background:var(--bg);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:6px}
-.sug>b{font:700 26px/1.1 Prompt,sans-serif;color:var(--acc)}
+.sugs{display:grid;gap:10px;margin-top:6px}
+.sug{background:var(--bg);color:var(--ink);border-radius:18px;padding:12px;display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;cursor:pointer;border:3px solid transparent}
+.sug[aria-current=true]{border-color:var(--plum)}
+.sug svg{width:92px;height:auto}
+.trayw svg{width:min(100%,460px);display:block;margin:0 auto}
+button.sm{min-height:40px;padding:4px 12px;font-size:15px}
+.sug b{font:700 26px/1.1 Prompt,sans-serif;color:var(--acc)}
 .sug ul{margin:0;padding-left:1.1em}
-.sug button{margin-top:auto;align-self:start}
 .sug p{margin:0}
 .menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
 .menu ul{margin:0;padding-left:1.1em}
@@ -269,33 +272,15 @@ dialog::backdrop{background:rgba(20,16,14,.5)}
 <!-- EAT -->
 <section class="view" id="v-eat">
  <div class="band hero"><div class="in plate">
-  <svg viewBox="0 0 220 220" role="img" aria-label="จานสุขภาพ 2:1:1">
-   <circle cx="110" cy="110" r="106" fill="#fff"/>
-   <circle cx="110" cy="110" r="92" fill="#f3ece4"/>
-   <path d="M110 18 A92 92 0 0 0 110 202 Z" fill="#a9c79c"/>
-   <path d="M110 18 A92 92 0 0 1 202 110 L110 110 Z" fill="#f3e6cf"/>
-   <path d="M202 110 A92 92 0 0 1 110 202 L110 110 Z" fill="#d6a891"/>
-   <g fill="#6f9466"><circle cx="58" cy="80" r="9"/><circle cx="74" cy="140" r="11"/><circle cx="48" cy="120" r="7"/></g>
-   <g font-family="Prompt,sans-serif" font-weight="600" text-anchor="middle" fill="#2b1630">
-    <text x="64" y="106" font-size="15">ผัก</text><text x="64" y="124" font-size="12">ครึ่งจาน</text>
-    <text x="150" y="74" font-size="13">ข้าว แป้ง</text><text x="150" y="90" font-size="11">¼ จาน</text>
-    <text x="150" y="150" font-size="13">เนื้อ ปลา</text><text x="150" y="166" font-size="11">ไข่ เต้าหู้ ¼</text>
-   </g>
-  </svg>
+  <div class="trayw"><svg id="tray" viewBox="0 0 220 200" role="img" aria-label="ภาพเมนูที่แนะนำ"></svg><p class="note" id="trayk" style="color:var(--onchili);text-align:center;margin:6px 0 0"></p></div>
   <div>
-   <h2>จานสุขภาพ 2:1:1</h2>
-   <p>ทุกมื้อแบ่งจานเป็น 4 ส่วน: ผัก 2 ส่วน ข้าวหรือแป้ง 1 ส่วน (ประมาณ 1–2 ทัพพี) โปรตีนไม่ติดมัน 1 ส่วน ตามด้วยผลไม้ไม่หวานจัด 1 ที่ ไม่ต้องนับแคลอรี่ทุกคำก็กินน้อยลงได้</p>
-   <p>เลือกวิธีปรุง <b>ต้ม นึ่ง ย่าง อบ ยำ</b> มากกว่า <b>ทอด ผัดน้ำมันเยอะ และแกงกะทิ</b></p>
-   <div id="needs"></div>
+   <h2>มื้อนี้กินอะไรดี</h2>
+   <p id="sugh"></p>
+   <div class="chips gt" id="sugm" role="tablist" aria-label="มื้อ"></div>
+   <p class="note" id="sugn" style="margin-top:10px;color:var(--onchili)"></p>
+   <div class="sugs" id="sugl"></div>
+   <div class="row" style="margin-top:12px"><button class="alt" id="sugmore">ดูชุดอื่น</button></div>
   </div>
- </div></div>
- <div class="band" style="background:var(--card)"><div class="in">
-  <h2>มื้อนี้กินอะไรดี</h2>
-  <p id="sugh"></p>
-  <div class="chips gt" id="sugm" role="tablist" aria-label="มื้อ"></div>
-  <p class="note" id="sugn" style="margin-top:10px"></p>
-  <div class="sugs" id="sugl"></div>
-  <div class="row" style="margin-top:12px"><button class="alt" id="sugmore">ดูชุดอื่น</button></div>
  </div></div>
  <div class="band"><div class="in two">
   <div>
@@ -310,6 +295,7 @@ dialog::backdrop{background:rgba(20,16,14,.5)}
  </div></div>
  <div class="band" style="background:var(--card)"><div class="in">
   <h2>นิสัยที่ช่วยให้ลดได้จริง</h2>
+  <div id="needs"></div>
   <div class="tips" id="tips"></div>
  </div></div>
  <div class="band warn"><div class="in">
@@ -758,6 +744,7 @@ const MENU=[['มื้อเช้า',[['โจ๊กหมู',1],['ไข่
 let mt=0;
 $('#menu').innerHTML=MENU.map(([t,L])=>{const s=L.reduce((a,[n,q])=>a+F(n).k*q,0);mt+=s;return `<div class="card"><b>${t}</b> <span class="note">${fmt(s)} kcal</span><ul>${L.map(([n,q])=>`<li>${n}${q>1?' '+q+' ทัพพี':''}</li>`).join('')}</ul></div>`}).join('')+`<div class="card" style="background:var(--chili);color:var(--onchili)"><b>รวมทั้งวัน</b><div style="font:700 36px/1.1 Prompt,sans-serif">${fmt(mt)} kcal</div></div>`;
 const TIPS=[
+['ต้ม นึ่ง ย่าง ยำ','เลือกวิธีปรุงเหล่านี้มากกว่าทอด ผัดน้ำมันเยอะ และแกงกะทิ ผักควรได้ครึ่งหนึ่งของมื้อ'],
 ['โปรตีนทุกมื้อ','ไข่ ปลา อกไก่ เต้าหู้ นม ช่วยให้อิ่มนานและรักษากล้ามเนื้อระหว่างลดน้ำหนัก'],
 ['ลดน้ำหวานก่อนอย่างอื่น','เครื่องดื่มหวาน 1 แก้วอาจเท่าข้าว 3–4 ทัพพี สั่ง “หวานน้อย” หรือ “ไม่หวาน” ให้เป็นนิสัย'],
 ['กินผักก่อน','เริ่มมื้อด้วยผักหรือน้ำแกงใส แล้วค่อยตามด้วยข้าว กินช้าๆ ให้สมองรู้ว่าอิ่ม (ราว 20 นาที)'],
@@ -770,9 +757,62 @@ const TIPS=[
 $('#tips').innerHTML=TIPS.map(([a,b])=>`<div class="card"><b>${a}</b>${b}</div>`).join('');
 function renderNeeds(){
  const w=latestW();const c=calc();
- $('#needs').innerHTML=w?`<div class="figs" style="margin-top:14px"><div class="fig"><small>น้ำดื่ม/วัน</small><b>${(w*0.03).toFixed(1)}–${(w*0.035).toFixed(1)} ล.</b></div><div class="fig"><small>โปรตีน/วัน</small><b>${fmt(w*1.2)}–${fmt(w*1.6)} ก.</b></div><div class="fig"><small>แคลอรี่/วัน</small><b>${c?fmt(c.target):'–'}</b></div></div><p class="note" style="color:var(--onchili)">คำนวณจากน้ำหนัก ${w} กก. (น้ำ 30–35 มล./กก., โปรตีน 1.2–1.6 ก./กก. สำหรับคนที่ไม่มีโรคไต)</p>`:'';
+ $('#needs').innerHTML=w?`<div class="figs" style="margin-top:14px"><div class="fig"><small>น้ำดื่ม/วัน</small><b>${(w*0.03).toFixed(1)}–${(w*0.035).toFixed(1)} ล.</b></div><div class="fig"><small>โปรตีน/วัน</small><b>${fmt(w*1.2)}–${fmt(w*1.6)} ก.</b></div><div class="fig"><small>แคลอรี่/วัน</small><b>${c?fmt(c.target):'–'}</b></div></div><p class="note">คำนวณจากน้ำหนัก ${w} กก. (น้ำ 30–35 มล./กก., โปรตีน 1.2–1.6 ก./กก. สำหรับคนที่ไม่มีโรคไต)</p>`:'';
 }
 
+/* ---------- dish drawings (100×100 each) ---------- */
+const SHD='<ellipse cx="50" cy="90" rx="42" ry="6" fill="#000" opacity=".1"/>';
+const dots=(pts,c,r)=>pts.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`).join('');
+const BOWL=(inner)=>SHD+'<path d="M10 46 Q12 86 50 88 Q88 86 90 46 Z" fill="#f6f1ea"/><path d="M50 88 Q88 86 90 46 L70 46 Q72 80 50 88Z" fill="#e4dacd"/><path d="M18 60 Q22 78 40 84" stroke="#fff" stroke-width="3" fill="none" opacity=".8"/><ellipse cx="50" cy="46" rx="40" ry="12" fill="#fff" stroke="#e2d8cc"/>'+inner;
+const PLATE=(inner)=>SHD+'<ellipse cx="50" cy="66" rx="46" ry="22" fill="#e4dacd"/><ellipse cx="50" cy="62" rx="46" ry="22" fill="#fbf8f4"/><ellipse cx="50" cy="62" rx="34" ry="15" fill="#f1ebe3"/>'+inner;
+const DR={
+soup:(c,b)=>BOWL(`<ellipse cx="50" cy="47" rx="35" ry="9" fill="${c}"/><ellipse cx="40" cy="44" rx="14" ry="3" fill="#fff" opacity=".25"/>`+dots([[36,47],[55,44],[64,49],[46,50]],b||'#7fa36a',3.2)),
+noodle:(c,b)=>BOWL(`<ellipse cx="50" cy="47" rx="35" ry="9" fill="${c}"/><path d="M24 46 q8-5 16 0 t16 0 t16 0 M28 50 q8-5 16 0 t16 0 t14 0" stroke="#f6efd9" stroke-width="2.6" fill="none"/>`+dots([[38,43],[62,45]],b||'#6f9a5a',3.5)),
+rice:(c)=>BOWL(`<path d="M16 46 Q50 8 84 46 Z" fill="${c}"/><path d="M28 36 Q44 20 58 22" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/>`),
+sticky:()=>SHD+'<path d="M26 30 Q24 84 50 86 Q76 84 74 30 Z" fill="#c9a46a"/><path d="M50 86 Q76 84 74 30 L64 30 Q66 80 50 86Z" fill="#a9844c"/><path d="M28 44 H72 M27 56 H73 M28 68 H72 M32 78 H68" stroke="#8f6c3a" stroke-width="2"/><path d="M24 30 Q50 10 76 30 Z" fill="#b89058"/><rect x="47" y="12" width="6" height="8" rx="2" fill="#8f6c3a"/>',
+rp:(c)=>PLATE(`<path d="M20 62 Q22 44 48 44 Q52 62 48 76 Q24 76 20 62Z" fill="#fff" stroke="#eee5da"/><path d="M50 46 Q80 44 80 62 Q78 76 52 76 Q56 60 50 46Z" fill="${c}"/>`+dots([[60,54],[70,62],[62,68]],'#5e8a4e',3)),
+mound:(c,b)=>PLATE(`<ellipse cx="50" cy="58" rx="28" ry="12" fill="${c}"/><ellipse cx="44" cy="54" rx="12" ry="4" fill="#fff" opacity=".25"/>`+dots([[38,56],[56,52],[62,60],[46,62]],b||'#6f9a5a',3)),
+som:(c)=>PLATE(`<ellipse cx="50" cy="58" rx="28" ry="12" fill="${c}"/><path d="M30 56 q10-6 20 0 t20 0 M32 61 q10-6 20 0 t18 0" stroke="#e9f0c9" stroke-width="2" fill="none"/>`+dots([[40,54],[60,60]],'#d9574a',4)+dots([[52,52]],'#7a9a4a',3)),
+chicken:()=>PLATE('<path d="M28 64 Q24 48 42 46 Q60 46 64 56 L78 50 Q84 48 84 54 Q84 58 78 58 L66 62 Q60 74 42 72 Q30 72 28 64Z" fill="#b8743f"/><path d="M34 58 Q40 52 52 52" stroke="#d9a06a" stroke-width="3" fill="none"/><path d="M38 66 L56 62 M36 60 L50 56" stroke="#7d4a24" stroke-width="2"/>'),
+fish:(c)=>PLATE(`<path d="M18 60 Q36 44 64 56 L80 46 L76 62 L80 76 L64 66 Q36 78 18 60Z" fill="${c}"/><circle cx="26" cy="58" r="2.4" fill="#333"/><path d="M38 52 L42 68 M48 52 L52 68 M58 54 L60 66" stroke="#fff" stroke-width="1.6" opacity=".7"/>`+dots([[30,72]],'#c6d86a',5)),
+egg:()=>PLATE('<ellipse cx="38" cy="60" rx="14" ry="10" fill="#fff" stroke="#eee"/><circle cx="38" cy="60" r="6" fill="#f2b53a"/><ellipse cx="62" cy="60" rx="14" ry="10" fill="#fff" stroke="#eee"/><circle cx="62" cy="60" r="6" fill="#f2b53a"/>'),
+veg:()=>PLATE('<ellipse cx="38" cy="58" rx="14" ry="6" fill="#6f9a5a" transform="rotate(-20 38 58)"/><ellipse cx="58" cy="56" rx="14" ry="6" fill="#8fb36a" transform="rotate(15 58 56)"/><ellipse cx="50" cy="64" rx="16" ry="6" fill="#5e8a4e"/><path d="M28 66 L72 52" stroke="#7da35a" stroke-width="3"/><circle cx="66" cy="64" r="4" fill="#e08a3c"/>'),
+dip:(c)=>'<ellipse cx="50" cy="84" rx="30" ry="5" fill="#000" opacity=".1"/><path d="M20 56 Q22 82 50 84 Q78 82 80 56Z" fill="#f6f1ea"/><path d="M50 84 Q78 82 80 56 L68 56 Q68 78 50 84Z" fill="#e4dacd"/><ellipse cx="50" cy="56" rx="30" ry="9" fill="#fff" stroke="#e2d8cc"/>'+`<ellipse cx="50" cy="57" rx="25" ry="6" fill="${c}"/>`+dots([[44,56],[56,58]],'#d9574a',2),
+drink:(c)=>'<ellipse cx="50" cy="90" rx="22" ry="4" fill="#000" opacity=".1"/><path d="M30 18 L36 88 H64 L70 18Z" fill="#eef3f5" opacity=".9"/>'+`<path d="M32 36 L36 88 H64 L68 36Z" fill="${c}"/>`+'<path d="M36 22 L40 84" stroke="#fff" stroke-width="3" opacity=".8"/>',
+box:(c)=>'<ellipse cx="50" cy="90" rx="22" ry="4" fill="#000" opacity=".1"/><path d="M32 26 L50 16 L68 26 V88 H32Z" fill="#fff"/>'+`<rect x="32" y="44" width="36" height="30" fill="${c}"/><path d="M58 26 L68 26 V88 H58Z" fill="#000" opacity=".07"/><rect x="58" y="8" width="4" height="14" fill="${c}"/>`,
+cup:()=>'<ellipse cx="50" cy="88" rx="24" ry="4" fill="#000" opacity=".1"/><path d="M26 40 L32 86 H68 L74 40Z" fill="#fff" stroke="#e4dacd"/><ellipse cx="50" cy="40" rx="24" ry="6" fill="#f3efe8" stroke="#e4dacd"/><path d="M28 54 H72" stroke="#a9c79c" stroke-width="6"/>',
+bread:()=>SHD+'<path d="M22 84 V44 Q22 26 40 28 Q50 20 60 28 Q78 26 78 44 V84Z" fill="#a8743f"/><path d="M27 80 V46 Q27 32 41 33 Q50 26 59 33 Q73 32 73 46 V80Z" fill="#dcb27c"/>'+dots([[40,50],[56,60],[46,70],[62,46]],'#a8743f',1.6),
+guava:()=>PLATE('<ellipse cx="38" cy="58" rx="15" ry="10" fill="#b5d08a"/><ellipse cx="38" cy="58" rx="11" ry="7" fill="#f4f0dc"/><ellipse cx="62" cy="60" rx="15" ry="10" fill="#b5d08a"/><ellipse cx="62" cy="60" rx="11" ry="7" fill="#f4f0dc"/>'+dots([[36,57],[40,60],[60,59],[64,62]],'#d9c79a',1.4)),
+banana:()=>SHD+'<path d="M20 50 Q50 92 84 44 Q86 40 82 42 Q52 76 26 46Z" fill="#e9c74a"/><path d="M26 50 Q50 78 80 46" stroke="#c9a52a" stroke-width="2" fill="none"/><path d="M82 42 l6 -6" stroke="#6b5a2a" stroke-width="4"/>',
+orange:()=>SHD+'<circle cx="50" cy="56" r="30" fill="#ee9a3a"/><circle cx="40" cy="46" r="8" fill="#fff" opacity=".25"/><path d="M50 24 q4 -8 12 -8" stroke="#6f9a5a" stroke-width="4" fill="none"/>',
+tamarind:()=>PLATE('<path d="M20 58 Q40 44 60 52 Q72 56 82 48" stroke="#8a5a34" stroke-width="10" stroke-linecap="round" fill="none"/><path d="M22 68 Q44 56 64 64 Q74 68 80 62" stroke="#a06a3e" stroke-width="10" stroke-linecap="round" fill="none"/><path d="M26 56 Q40 48 56 52" stroke="#c48a58" stroke-width="2" fill="none"/>'),
+watermelon:()=>PLATE('<path d="M22 66 L42 42 L56 66Z" fill="#e2574a"/><path d="M22 66 L56 66" stroke="#6f9a5a" stroke-width="5"/><path d="M46 68 L64 44 L80 68Z" fill="#e2574a"/><path d="M46 68 L80 68" stroke="#6f9a5a" stroke-width="5"/>'+dots([[40,56],[64,58],[70,62]],'#333',1.4)),
+pineapple:()=>PLATE([[30,54],[46,50],[62,54],[38,64],[54,64],[68,62]].map(([x,y])=>`<rect x="${x}" y="${y}" width="12" height="9" rx="2" fill="#f2cf4a"/><rect x="${x}" y="${y}" width="12" height="3" fill="#e0b52e"/>`).join(''))
+};
+const DISH={
+'โจ๊กหมู':['soup','#efe6d6','#c9a27e'],'ข้าวต้มหมู':['soup','#f1ead9','#c9a27e'],'ไข่ต้ม':['egg'],'ขนมปังโฮลวีท':['bread'],
+'นมพร่องมันเนย':['box','#7aa3c9'],'นมถั่วเหลืองไม่หวาน':['box','#d8b86a'],'น้ำเต้าหู้ไม่หวาน':['drink','#f0e3c4'],
+'ก๋วยเตี๋ยวเส้นเล็กน้ำใส':['noodle','#e8d9b5'],'ข้าวกะเพราหมูสับ':['rp','#8a5a3a'],'ข้าวสวย':['rice','#fffdf8'],'ข้าวกล้อง':['rice','#c8a27c'],'ข้าวเหนียว':['sticky'],
+'แกงส้ม':['soup','#e8915a','#e9c46a'],'ส้มตำไทย':['som','#cfe0a0'],'ส้มตำปูปลาร้า':['som','#a9a070'],'ไก่ย่าง':['chicken'],
+'ปลานึ่งมะนาว':['fish','#d9cbb2'],'ปลาเผา':['fish','#8a6a4a'],'ผัดผักรวม':['veg'],'ต้มยำกุ้งน้ำใส':['soup','#f0c48a','#ee8a5a'],
+'ไข่ตุ๋น':['dip','#f3d27a'],'อกไก่ต้ม/ย่าง':['mound','#e9d3b5','#c9a27e'],'สลัดผัก น้ำสลัดใส':['veg'],'ยำวุ้นเส้น':['mound','#efe3d0','#d9574a'],
+'ต้มจืดเต้าหู้หมูสับ':['soup','#eef0e0','#fff'],'ฝรั่ง':['guava'],'โยเกิร์ตไม่หวาน':['cup'],'ส้ม':['orange'],'กล้วยน้ำว้า':['banana'],
+'ขนมจีนน้ำยาป่า':['noodle','#c9874e'],'ขนมจีนน้ำเงี้ยว':['noodle','#c8553d'],'ขนมจีนแกงไตปลา':['noodle','#c2873f'],
+'ซุปหน่อไม้':['mound','#c9b07a'],'แกงหน่อไม้':['soup','#b9a46a','#efe3b0'],'ผักลวก/ผักสด':['veg'],'น้ำพริกหนุ่ม':['dip','#9fae6a'],'แจ่วบอง':['dip','#7a4a32'],
+'แกงเห็ด':['soup','#d8c79a','#8a6a4a'],'อ่อมไก่':['soup','#8c9b4e','#e9d3b5'],'แกงผักหวาน':['soup','#d9d2a6','#5e8a4e'],'ต้มปลาน้ำใส':['soup','#e6dcc0','#d9cbb2'],
+'ลาบปลา':['mound','#b8936a'],'ลาบหมู':['mound','#a87a52'],'มะขามหวาน':['tamarind'],'แกงแค':['soup','#9aa25a','#e9d3b5'],'แตงโม':['watermelon'],
+'ต้มแซ่บกระดูกอ่อน':['soup','#c96a3c','#e9d3b5'],'ข้าวยำปักษ์ใต้':['mound','#a9b7d6','#e08a3c'],'แกงเหลือง':['soup','#e6b23c','#7fa36a'],'สับปะรด':['pineapple']
+};
+function dishSVG(n){
+ let d=DISH[n];
+ if(!d)d=/แกง|ต้ม/.test(n)?['soup','#d8a96a']:/ก๋วยเตี๋ยว|ขนมจีน|บะหมี่/.test(n)?['noodle','#e0c79a']:/^ข้าว/.test(n)?['rp','#b8743f']:['mound','#d8b48a'];
+ return DR[d[0]](d[1],d[2]);
+}
+const SLOTS={1:[[40,22,140]],2:[[6,44,104],[110,44,104]],3:[[8,6,86],[126,6,86],[67,96,86]],4:[[10,4,84],[126,4,84],[10,100,80],[126,100,80]]};
+function traySVG(items,labels){
+ const L=items.slice(0,4),sl=SLOTS[L.length];
+ return '<rect x="2" y="2" width="216" height="196" rx="22" fill="var(--mat)"/>'+L.map(([n,q],i)=>{const[x,y,s]=sl[i];return `<g transform="translate(${x} ${y}) scale(${s/100})">${dishSVG(n)}</g>`+(labels?`<text x="${x+s/2}" y="${Math.min(196,y+s+7)}" text-anchor="middle" font-size="8.5" font-weight="600" fill="var(--onchili)">${n}${q>1?' ×'+q:''}</text>`:'')}).join('');
+}
 /* ---------- what to eat today ---------- */
 const REG={'':'ภาคกลาง/ทั่วไป',lownorth:'ภาคเหนือตอนล่าง (เพชรบูรณ์ พิษณุโลก สุโขทัย อุตรดิตถ์ พิจิตร)',north:'ภาคเหนือตอนบน',isan:'ภาคอีสาน',south:'ภาคใต้'};
 const REGS={'':'อาหารทั่วไป',lownorth:'ภาคเหนือตอนล่าง',north:'ภาคเหนือ',isan:'อีสาน',south:'ภาคใต้'};
@@ -805,7 +845,7 @@ south:[
 ['s',[['สับปะรด',1]],''],['s',[['ฝรั่ง',1]],'']]
 };
 const SHARE={b:.25,l:.35,d:.3,s:.1};
-let sugOff=0;const hr=new Date().getHours();let sugM=hr<10?'b':hr<14?'l':hr<17?'s':'d';
+let sugOff=0,sugSel=0;const hr=new Date().getHours();let sugM=hr<10?'b':hr<14?'l':hr<17?'s':'d';
 const setK=L=>L.reduce((a,[n,q])=>a+(F(n)?F(n).k*q:0),0);
 function renderSug(){
  const r=(S.profile&&S.profile.r)||'';const m=sugM;const c=calc();
@@ -821,17 +861,20 @@ function renderSug(){
  const show=[];for(let i=0;i<Math.min(3,fit.length);i++)show.push(fit[(sugOff+i)%fit.length]);
  $('#sugh').textContent=`ตอนนี้ ${pad(new Date().getHours())}:${pad(new Date().getMinutes())} น. ถึงเวลา${MEALS[m]} · ${REGS[r]} · ไม่เกินราว ${fmt(budget)} kcal`;
  $('#sugn').innerHTML=(r?'':'ตั้งภาคที่อยู่ในหน้า <a href="#me">ตัวฉัน</a> เพื่อให้แนะนำเมนูท้องถิ่น · ')+(low?'แคลอรี่เหลือน้อย จึงเลือกชุดที่เบาที่สุดให้ · ':'')+(c?'':'ยังไม่ได้ตั้งเป้าหมาย จึงใช้ 2,000 kcal เป็นค่าเริ่มต้น');
- $('#sugl').innerHTML=show.map(s=>{const i=SETS[r].includes(s)?r+':'+SETS[r].indexOf(s):':'+SETS[''].indexOf(s);return `<div class="sug"><b>${fmt(setK(s[1]))} kcal</b><ul>${s[1].map(([n,q])=>`<li>${n}${q>1?' × '+q:''} <span class="note">${F(n).u}</span></li>`).join('')}</ul>${s[2]?`<p class="note">${s[2]}</p>`:''}<button data-sug="${i}">กินชุดนี้</button></div>`}).join('');
+ const sel=show[Math.min(sugSel,show.length-1)]||show[0];
+ $('#tray').innerHTML=sel?traySVG(sel[1],true):'';$('#trayk').textContent=sel?'ชุดนี้ประมาณ '+fmt(setK(sel[1]))+' kcal':'';
+ $('#sugl').innerHTML=show.map((s,j)=>{const i=SETS[r].includes(s)?r+':'+SETS[r].indexOf(s):':'+SETS[''].indexOf(s);return `<div class="sug" data-pick="${j}" aria-current="${s===sel}"><svg viewBox="0 0 220 200" aria-hidden="true">${traySVG(s[1],false)}</svg><div><b>${fmt(setK(s[1]))} kcal</b><ul>${s[1].map(([n,q])=>`<li>${n}${q>1?' × '+q:''} <span class="note">${F(n).u}</span></li>`).join('')}</ul>${s[2]?`<p class="note">${s[2]}</p>`:''}<div class="row" style="margin-top:6px"><button class="alt sm" data-see="${j}">ดูภาพ</button><button class="sm" data-sug="${i}">กินชุดนี้</button></div></div></div>`}).join('');
  $('#sugmore').style.display=fit.length>3?'':'none';
 }
 $('#sugl').addEventListener('click',e=>{
- const b=e.target.closest('[data-sug]');if(!b)return;
+ const p=e.target.closest('[data-pick]');
+ const b=e.target.closest('[data-sug]');if(!b){if(p){sugSel=+p.dataset.pick;renderSug();if(e.target.closest('[data-see]'))$('#tray').scrollIntoView({behavior:'smooth',block:'center'})}return}
  const[r,ix]=b.dataset.sug.split(':');const s=SETS[r][+ix];const m=sugM;
  for(const[n,q] of s[1]){const f=F(n);day(today()).foods.push({id:uid(),n:f.n,u:f.u,q,k:Math.round(f.k*q),m,t:Date.now()})}
  view=today();changed(dayId(today()));toast('เพิ่มชุดนี้ลง'+MEALS[m]+'ของวันนี้แล้ว',null);
 });
-$('#sugmore').addEventListener('click',()=>{sugOff+=3;renderSug()});
-$('#sugm').addEventListener('click',e=>{const b=e.target.closest('[data-sm]');if(!b)return;sugM=b.dataset.sm;sugOff=0;renderSug()});
+$('#sugmore').addEventListener('click',()=>{sugOff+=3;sugSel=0;renderSug()});
+$('#sugm').addEventListener('click',e=>{const b=e.target.closest('[data-sm]');if(!b)return;sugM=b.dataset.sm;sugOff=0;sugSel=0;renderSug()});
 $('#preg').innerHTML=Object.keys(REG).map(k=>`<option value="${k}">${REG[k]}</option>`).join('');
 /* ---------- me ---------- */
 $('#pact').innerHTML=ACT.map(a=>`<option value="${a[0]}">${a[1]}</option>`).join('');
