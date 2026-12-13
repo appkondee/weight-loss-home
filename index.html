@@ -91,6 +91,25 @@ label{display:block;font-size:14px;font-weight:600;color:var(--mute);margin-bott
 .plan[aria-pressed=true]{border-color:var(--plum)}
 .plan b{font:600 19px/1.2 Prompt,sans-serif;display:block;margin-bottom:4px}
 .moves{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+button.mv{text-align:start;color:var(--ink);font-weight:400;border:2px solid transparent;align-items:center}
+button.mv:hover{border-color:var(--line)}
+.mv>span{display:flex;flex-direction:column;gap:2px}
+.mv .tag{font-size:14px;font-weight:600;color:var(--acc)}
+.mv .note{font-size:14px}
+.gt button[aria-selected=true]{background:var(--plum);color:#fff;border-color:var(--plum)}
+.grec{margin:12px 0 16px}
+.grec p{margin-bottom:10px}
+dialog{border:0;border-radius:20px;padding:0;width:min(760px,calc(100% - 24px));max-height:calc(100% - 24px);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(20,16,14,.5)}
+.dlg{padding:clamp(16px,3vw,28px)}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.dh h2{margin:0}
+.dgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px;align-items:start}
+.dgrid .stage{background:var(--plum)}
+.dgrid ol{padding-left:1.3em;margin:0 0 12px}
+.dgrid li{margin-bottom:6px}
+.dgrid h3{margin-top:4px}
+@media(max-width:600px){.dgrid{grid-template-columns:minmax(0,1fr)}.dgrid .stage{max-width:240px}}
 .mv{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;background:var(--card);border-radius:18px;padding:12px}
 .mv svg{background:var(--plum);border-radius:12px;width:84px;height:84px}
 .mv b{font-family:Prompt,sans-serif;font-weight:600}
@@ -233,7 +252,10 @@ label{display:block;font-size:14px;font-weight:600;color:var(--mute);margin-bott
   </div>
  </div></div>
  <div class="band"><div class="in">
-  <h2>วิธีทำแต่ละท่า</h2>
+  <h2>แนะนำท่าออกกำลังกาย</h2>
+  <p>แตะที่ท่าเพื่อดูภาพเคลื่อนไหวและวิธีทำทีละขั้น</p>
+  <div class="chips gt" id="gtabs" role="tablist" aria-label="หมวดท่า"></div>
+  <div id="grec" class="grec"></div>
   <div class="moves" id="moves"></div>
  </div></div>
 </section>
@@ -325,6 +347,22 @@ label{display:block;font-size:14px;font-weight:600;color:var(--mute);margin-bott
 </section>
 </main>
 
+<dialog id="mdlg" aria-labelledby="mtitle">
+ <div class="dlg">
+  <div class="dh"><h2 id="mtitle"></h2><button class="ic" id="mclose" aria-label="ปิด">×</button></div>
+  <p class="note" id="mmeta"></p>
+  <div class="dgrid">
+   <div class="stage"><svg viewBox="0 0 100 100" id="mfig" aria-hidden="true"></svg></div>
+   <div>
+    <h3>วิธีทำ</h3>
+    <ol id="msteps"></ol>
+    <h3>ระวัง</h3><p id="mx"></p>
+    <h3>ถ้ายังยากไป</h3><p id="me2"></p>
+    <button class="lime" id="mtry">ฝึกท่านี้ 3 รอบ</button>
+   </div>
+  </div>
+ </div>
+</dialog>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button class="lime" id="tundo">เลิกทำ</button></div>
 
 <script>
@@ -374,21 +412,89 @@ const MEALS={b:'มื้อเช้า',l:'มื้อกลางวัน',
 const ACT=[[1.2,'นั่งทำงานเป็นหลัก แทบไม่ได้ออกกำลังกาย'],[1.375,'ออกกำลังกายเบาๆ 1–3 วันต่อสัปดาห์'],[1.55,'ออกกำลังกายปานกลาง 3–5 วันต่อสัปดาห์'],[1.725,'ออกกำลังกายหนัก 6–7 วันต่อสัปดาห์']];
 const OTHER=[['เดินเร็ว',4.3],['เดินเล่น',3],['วิ่งเหยาะ',7],['ปั่นจักรยาน',6],['เต้นแอโรบิก',6.5],['ว่ายน้ำ',6],['ทำงานบ้าน',3.3],['ขึ้นลงบันได',8],['โยคะ',2.5]];
 
-// pose points: head, neck, pelvis, elbowL, handL, elbowR, handR, kneeL, footL, kneeR, footR
+// pose points: head, neck, pelvis, elbowL, handL, elbowR, handR, kneeL, footL, kneeR, footR. a = start, b = end
+const ST=[50,14,50,24,50,55,44,40,42,55,56,40,58,55,47,73,46,92,53,73,54,92];
 const MOVES={
-march:{n:'มาร์ชอยู่กับที่',m:3.5,p:[50,14,50,24,50,55,42,38,48,28,58,40,62,54,46,73,45,92,60,62,58,79],c:'ยืนตรง ยกเข่าสลับซ้ายขวาสูงระดับสะโพก แกว่งแขนตาม หายใจสม่ำเสมอ'},
-jack:{n:'จัมปิ้งแจ็ค',m:8,p:[50,14,50,24,50,55,36,16,30,4,64,16,70,4,38,74,30,92,62,74,70,92],c:'กระโดดแยกขาพร้อมยกแขนเหนือศีรษะ แล้วกระโดดกลับท่าเดิม ลงน้ำหนักที่ปลายเท้าเบาๆ'},
-squat:{n:'สควอท',m:5,p:[44,34,47,44,60,66,36,48,24,48,38,50,26,50,42,70,50,92,44,72,52,92],c:'แยกเท้ากว้างเท่าไหล่ ดันสะโพกไปด้านหลังเหมือนนั่งเก้าอี้ เข่าไม่เลยปลายเท้า หลังตรง แล้วยืนขึ้น'},
-lunge:{n:'ลันจ์สลับขา',m:4,p:[50,20,50,30,50,60,44,44,46,58,56,44,54,58,32,62,30,92,62,80,80,92],c:'ก้าวขาไปข้างหน้ายาวๆ ย่อจนเข่าทั้งสองงอราว 90 องศา ดันกลับ แล้วสลับข้าง'},
-kneepush:{n:'วิดพื้นแบบคุกเข่า',m:3.8,p:[18,52,27,57,62,70,27,74,27,90,30,74,30,90,78,88,92,80,78,90,92,82],c:'วางมือกว้างกว่าไหล่เล็กน้อย คุกเข่า ลำตัวตรงตั้งแต่ศีรษะถึงเข่า ลดอกลงช้าๆ แล้วดันขึ้น'},
-plank:{n:'แพลงก์',m:3.8,p:[14,62,23,66,60,70,24,90,38,90,26,90,40,90,76,74,92,78,76,75,92,79],c:'วางศอกใต้ไหล่ เกร็งท้อง ลำตัวเป็นเส้นตรง ไม่แอ่นหรือโก่งสะโพก ค้างไว้ หายใจปกติ'},
-climber:{n:'เมาน์เทนไคลม์เบอร์',m:8,p:[18,46,26,52,60,60,26,72,26,90,28,72,28,90,44,72,56,86,76,74,92,86],c:'ท่าเตรียมวิดพื้น แขนตรง ดึงเข่าเข้าหาอกสลับซ้ายขวาเร็วๆ สะโพกไม่ยกสูง'},
-bridge:{n:'กลูตบริดจ์',m:3.5,p:[12,84,22,86,56,64,32,90,46,90,32,91,46,91,74,58,76,90,74,59,77,91],c:'นอนหงาย ชันเข่า ยกสะโพกขึ้นจนลำตัวเป็นเส้นตรงจากไหล่ถึงเข่า บีบก้นค้างไว้ 1 วินาที แล้วลดลง'},
-highknee:{n:'ยกเข่าสูง',m:8,p:[50,12,50,22,50,52,40,34,46,24,60,38,64,50,46,70,45,88,64,52,64,70],c:'วิ่งอยู่กับที่ยกเข่าให้สูงถึงระดับสะโพก แกว่งแขนแรงๆ ถ้าเหนื่อยเกินให้เปลี่ยนเป็นมาร์ช'},
-superman:{n:'ซูเปอร์แมน',m:3,p:[18,74,26,80,56,86,12,72,2,68,14,74,4,70,74,84,94,78,74,85,94,79],c:'นอนคว่ำ เหยียดแขนไปข้างหน้า ยกแขน อก และขาขึ้นจากพื้นพร้อมกันเล็กน้อย ค้าง 2 วินาที แล้วลดลง'},
-deadbug:{n:'เดดบั๊ก',m:3,p:[14,82,24,84,54,86,26,66,28,50,24,66,22,50,56,62,74,62,66,72,90,84],c:'นอนหงาย ยกแขนชี้เพดาน งอเข่า 90 องศา เหยียดแขนกับขาฝั่งตรงข้ามลงช้าๆ หลังล่างแนบพื้นตลอด'},
-step:{n:'ก้าวชิดซ้ายขวา',m:4,p:[50,14,50,24,50,55,38,34,28,30,62,34,72,30,42,74,34,92,56,73,56,92],c:'ก้าวเท้าออกด้านข้างแล้วชิดเท้า สลับซ้ายขวา กางแขนไปพร้อมกัน ไม่มีการกระโดด ถนอมข้อเข่า'},
-stretch:{n:'ยืดเหยียดด้านข้าง',m:2.5,p:[56,16,53,26,50,56,60,14,66,2,58,16,62,4,46,74,45,92,54,74,55,92],c:'ยืนแยกเท้า ยกแขนเหนือศีรษะ เอนตัวไปด้านข้างช้าๆ ค้าง 15 วินาที แล้วสลับข้าง'}
+march:{n:'มาร์ชอยู่กับที่',m:3.5,t:['cardio'],i:'low',lv:1,mu:'หัวใจ ขา สะโพก',d:'1–3 นาที',
+ a:[50,14,50,24,50,55,42,38,48,28,58,40,62,54,46,73,45,92,60,62,58,79],b:[50,14,50,24,50,55,42,40,38,54,58,38,52,28,40,62,42,79,54,73,55,92],
+ c:'ยกเข่าสลับซ้ายขวาสูงระดับสะโพก แกว่งแขนตาม หายใจสม่ำเสมอ',
+ s:['ยืนตรง เท้ากว้างเท่าสะโพก','ยกเข่าขวาขึ้นสูงระดับสะโพก แกว่งแขนซ้ายไปข้างหน้า','วางเท้าลงเบาๆ แล้วสลับเป็นเข่าซ้าย','ทำต่อเนื่อง หายใจเข้าออกสม่ำเสมอ'],
+ x:'เอนตัวไปข้างหลังหรือก้มมองเท้า',e:'จับพนักเก้าอี้ไว้ และยกเข่าต่ำลง'},
+jack:{n:'จัมปิ้งแจ็ค',m:8,t:['cardio'],i:'high',lv:2,mu:'หัวใจ ขา ไหล่',d:'30–45 วินาที',
+ a:ST,b:[50,14,50,24,50,55,36,16,30,4,64,16,70,4,38,74,30,92,62,74,70,92],
+ c:'กระโดดแยกขาพร้อมยกแขนเหนือศีรษะ แล้วกระโดดกลับ ลงน้ำหนักที่ปลายเท้าเบาๆ',
+ s:['ยืนเท้าชิด แขนแนบลำตัว','กระโดดแยกเท้ากว้างกว่าไหล่ พร้อมยกแขนขึ้นเหนือศีรษะ','กระโดดกลับท่าเริ่ม แขนลงแนบลำตัว','ลงน้ำหนักที่ปลายเท้า งอเข่าเล็กน้อยทุกครั้ง'],
+ x:'ลงส้นเท้ากระแทกพื้น หรือเข่าเหยียดตึง',e:'ก้าวเท้าออกข้างทีละข้างพร้อมยกแขน ไม่ต้องกระโดด'},
+squat:{n:'สควอท',m:5,t:['legs'],i:'low',lv:1,mu:'ต้นขา ก้น',d:'10–15 ครั้ง × 3 เซต',
+ a:[50,14,50,24,51,55,40,30,28,30,42,32,30,32,51,73,50,92,52,74,52,92],b:[44,34,47,44,60,66,36,48,24,48,38,50,26,50,42,70,50,92,44,72,52,92],
+ c:'ดันสะโพกไปด้านหลังเหมือนนั่งเก้าอี้ หลังตรง แล้วยืนขึ้น',
+ s:['ยืนเท้ากว้างเท่าไหล่ ปลายเท้าชี้ออกเล็กน้อย','ยื่นแขนไปข้างหน้า ดันสะโพกไปด้านหลังเหมือนจะนั่งเก้าอี้','ย่อลงจนต้นขาขนานพื้น หรือเท่าที่ทำได้ หลังตรง','ดันส้นเท้ากับพื้น ยืนขึ้น บีบก้นตอนบนสุด'],
+ x:'เข่าบิดเข้าด้านใน ส้นเท้าลอย หรือหลังงอ',e:'วางเก้าอี้ไว้ด้านหลัง นั่งลงแตะแล้วลุกขึ้น'},
+lunge:{n:'ลันจ์สลับขา',m:4,t:['legs'],i:'low',lv:2,mu:'ต้นขา ก้น การทรงตัว',d:'8–10 ครั้งต่อข้าง × 2–3 เซต',
+ a:[50,14,50,24,50,55,44,40,46,54,56,40,54,54,46,73,40,92,54,73,62,92],b:[50,20,50,30,50,60,44,44,46,58,56,44,54,58,32,62,30,92,62,80,80,92],
+ c:'ก้าวยาวไปข้างหน้า ย่อจนเข่าทั้งสองงอราว 90 องศา แล้วดันกลับ',
+ s:['ยืนตรง มือเท้าเอวหรือปล่อยข้างลำตัว','ก้าวขาขวาไปข้างหน้ายาวๆ','ย่อตัวลงตรงๆ จนเข่าหน้าและเข่าหลังงอราว 90 องศา','ดันเท้าหน้ากลับมาท่าเริ่ม แล้วสลับข้าง'],
+ x:'เข่าหน้าเลยปลายเท้า หรือลำตัวโน้มไปข้างหน้า',e:'จับผนังหรือเก้าอี้ และย่อแค่ครึ่งทาง'},
+kneepush:{n:'วิดพื้นแบบคุกเข่า',m:3.8,t:['upper'],i:'low',lv:1,mu:'อก ต้นแขนด้านหลัง ไหล่',d:'8–12 ครั้ง × 3 เซต',
+ a:[18,52,27,57,62,70,27,74,27,90,30,74,30,90,78,88,92,80,78,90,92,82],b:[16,72,26,76,62,80,16,82,27,90,18,82,30,90,78,88,92,80,78,90,92,82],
+ c:'ลำตัวตรงตั้งแต่ศีรษะถึงเข่า ลดอกลงช้าๆ แล้วดันขึ้น',
+ s:['คุกเข่า วางมือบนพื้นกว้างกว่าไหล่เล็กน้อย','เลื่อนเข่าไปด้านหลังจนลำตัวเป็นเส้นตรงจากศีรษะถึงเข่า','งอศอกลดอกลงใกล้พื้นช้าๆ ศอกทำมุมราว 45 องศากับลำตัว','ดันพื้นกลับขึ้นจนแขนตรง'],
+ x:'สะโพกตกหรือยกก้นสูง และกางศอกออกข้างมากไป',e:'วิดพื้นกับผนัง หรือกับขอบโต๊ะที่มั่นคง'},
+plank:{n:'แพลงก์',m:3.8,t:['core'],i:'low',lv:2,mu:'หน้าท้อง หลัง ไหล่',d:'ค้าง 20–40 วินาที × 3 เซต',slow:1,
+ a:[14,62,23,66,60,70,24,90,38,90,26,90,40,90,76,74,92,78,76,75,92,79],b:[14,62,23,66,60,72,24,90,38,90,26,90,40,90,76,75,92,78,76,76,92,79],
+ c:'ศอกอยู่ใต้ไหล่ เกร็งท้อง ลำตัวเป็นเส้นตรง ค้างไว้ หายใจปกติ',
+ s:['นอนคว่ำ วางศอกบนพื้นใต้ไหล่พอดี','เกร็งหน้าท้องและก้น ยกลำตัวขึ้นให้เหลือแค่ศอกกับปลายเท้าแตะพื้น','ลำตัวเป็นเส้นตรงตั้งแต่ศีรษะถึงส้นเท้า สายตามองพื้น','ค้างไว้ หายใจเข้าออกตามปกติ'],
+ x:'สะโพกตก หลังแอ่น หรือกลั้นหายใจ',e:'วางเข่าลงกับพื้น แล้วค้างแบบเดียวกัน'},
+climber:{n:'เมาน์เทนไคลม์เบอร์',m:8,t:['cardio','core'],i:'high',lv:3,mu:'หัวใจ หน้าท้อง ไหล่',d:'20–40 วินาที',
+ a:[18,46,26,52,60,60,26,72,26,90,28,72,28,90,44,72,56,86,76,74,92,86],b:[18,46,26,52,60,60,26,72,26,90,28,72,28,90,76,74,92,86,44,72,56,86],
+ c:'ท่าเตรียมวิดพื้น ดึงเข่าเข้าหาอกสลับซ้ายขวาเร็วๆ',
+ s:['ตั้งท่าวิดพื้น แขนตรง มืออยู่ใต้ไหล่','ดึงเข่าขวาเข้าหาอก','ถีบขาขวากลับพร้อมดึงเข่าซ้ายเข้ามา','สลับต่อเนื่องเหมือนวิ่ง สะโพกอยู่ระดับเดียวกับไหล่'],
+ x:'ยกก้นสูง หรือไหล่เลยมือไปข้างหลัง',e:'วางมือบนโซฟาหรือเก้าอี้ที่มั่นคง แล้วก้าวขาช้าๆ'},
+bridge:{n:'กลูตบริดจ์',m:3.5,t:['legs','core'],i:'low',lv:1,mu:'ก้น ต้นขาด้านหลัง หลังล่าง',d:'12–15 ครั้ง × 3 เซต',
+ a:[12,86,22,86,52,86,32,90,46,90,32,91,46,91,66,66,76,90,66,67,77,91],b:[12,84,22,86,56,64,32,90,46,90,32,91,46,91,74,58,76,90,74,59,77,91],
+ c:'นอนหงายชันเข่า ยกสะโพกจนลำตัวตรงจากไหล่ถึงเข่า บีบก้นค้าง 1 วินาที',
+ s:['นอนหงาย ชันเข่า เท้าวางราบกว้างเท่าสะโพก','วางแขนข้างลำตัว ฝ่ามือคว่ำ','ดันส้นเท้า ยกสะโพกขึ้นจนไหล่ สะโพก และเข่าเป็นเส้นตรง','บีบก้นค้าง 1 วินาที แล้วลดลงช้าๆ'],
+ x:'แอ่นหลังล่างแทนการใช้ก้น',e:'ยกสะโพกขึ้นแค่ครึ่งทาง'},
+highknee:{n:'ยกเข่าสูง',m:8,t:['cardio'],i:'high',lv:3,mu:'หัวใจ ขา หน้าท้อง',d:'20–30 วินาที',
+ a:[50,12,50,22,50,52,40,34,46,24,60,38,64,50,46,70,45,88,64,52,64,70],b:[50,12,50,22,50,52,40,38,36,50,60,34,54,24,36,52,36,70,54,70,55,88],
+ c:'วิ่งอยู่กับที่ยกเข่าสูงถึงระดับสะโพก แกว่งแขนแรงๆ',
+ s:['ยืนตรง เท้ากว้างเท่าสะโพก','วิ่งอยู่กับที่ ยกเข่าให้สูงถึงระดับสะโพก','แกว่งแขนสลับกับขา','ลงน้ำหนักที่ปลายเท้าเบาๆ ลำตัวตั้งตรง'],
+ x:'เอนตัวไปข้างหลัง หรือลงเท้าหนัก',e:'เปลี่ยนเป็นมาร์ชเร็วๆ โดยไม่กระโดด'},
+superman:{n:'ซูเปอร์แมน',m:3,t:['core'],i:'low',lv:1,mu:'หลัง ก้น',d:'10–12 ครั้ง × 2 เซต',
+ a:[16,84,26,86,56,88,12,86,2,87,14,87,4,88,74,88,94,88,74,89,94,89],b:[18,74,26,80,56,86,12,72,2,68,14,74,4,70,74,84,94,78,74,85,94,79],
+ c:'นอนคว่ำ ยกแขน อก และขาขึ้นจากพื้นพร้อมกันเล็กน้อย ค้าง 2 วินาที',
+ s:['นอนคว่ำ เหยียดแขนไปข้างหน้า ขาเหยียดตรง','สายตามองพื้น คอยาวต่อกับหลัง','ยกแขน อก และขาขึ้นจากพื้นพร้อมกันเล็กน้อย','ค้าง 2 วินาที แล้วลดลงช้าๆ'],
+ x:'เงยคอขึ้นมากเกินไป',e:'ยกแขนข้างหนึ่งกับขาฝั่งตรงข้ามสลับกันทีละคู่'},
+deadbug:{n:'เดดบั๊ก',m:3,t:['core'],i:'low',lv:1,mu:'หน้าท้องส่วนลึก',d:'8–10 ครั้งต่อข้าง × 2 เซต',
+ a:[14,82,24,84,54,86,26,66,28,50,24,66,22,50,56,62,74,62,58,63,76,63],b:[14,82,24,84,54,86,14,74,4,80,24,66,22,50,56,62,74,62,70,80,92,84],
+ c:'นอนหงาย เหยียดแขนกับขาฝั่งตรงข้ามลงช้าๆ หลังล่างแนบพื้นตลอด',
+ s:['นอนหงาย ยกแขนชี้เพดาน','ยกขาขึ้น งอเข่า 90 องศา หน้าแข้งขนานพื้น','เหยียดแขนซ้ายไปเหนือศีรษะพร้อมเหยียดขาขวาออกไปช้าๆ','ดึงกลับมาท่าเริ่ม แล้วสลับข้าง หลังล่างแนบพื้นตลอด'],
+ x:'หลังล่างแอ่นลอยจากพื้น',e:'ขยับแค่ขาทีละข้าง ปล่อยแขนไว้นิ่งๆ'},
+step:{n:'ก้าวชิดซ้ายขวา',m:4,t:['cardio'],i:'low',lv:1,mu:'หัวใจ ขา',d:'1–3 นาที',
+ a:ST,b:[50,14,50,24,50,55,38,34,28,30,62,34,72,30,42,74,34,92,56,73,56,92],
+ c:'ก้าวเท้าออกด้านข้างแล้วชิด สลับซ้ายขวา กางแขนไปพร้อมกัน ไม่กระโดด',
+ s:['ยืนตรง เท้าชิด','ก้าวเท้าซ้ายออกด้านข้างพร้อมกางแขน','ชักเท้าขวามาชิด ลดแขนลง','สลับไปทางขวา ทำเป็นจังหวะต่อเนื่อง'],
+ x:'ก้าวสั้นเกินไปจนหัวใจไม่ได้ทำงาน',e:'ลดความเร็ว และไม่ต้องกางแขน'},
+calf:{n:'เขย่งปลายเท้า',m:2.8,t:['legs'],i:'low',lv:1,mu:'น่อง ข้อเท้า',d:'15–20 ครั้ง × 3 เซต',
+ a:ST,b:[50,10,50,20,50,51,44,36,42,51,56,36,58,51,47,69,46,88,53,69,54,88],
+ c:'ยืนตรงแล้วเขย่งขึ้นบนปลายเท้าช้าๆ ค้าง 1 วินาที แล้วลดลง',
+ s:['ยืนตรง เท้ากว้างเท่าสะโพก','ดันปลายเท้า ยกส้นเท้าขึ้นให้สูงที่สุด','ค้างไว้ 1 วินาที','ลดส้นเท้าลงช้าๆ'],
+ x:'โยกตัวไปข้างหน้า หรือทำเร็วเกินไป',e:'แตะผนังหรือพนักเก้าอี้ไว้ช่วยทรงตัว'},
+sideleg:{n:'ยกขาด้านข้าง',m:3,t:['legs'],i:'low',lv:1,mu:'สะโพกด้านข้าง ก้น',d:'12–15 ครั้งต่อข้าง × 2 เซต',
+ a:[50,14,50,24,50,55,38,46,46,56,62,46,54,56,47,73,46,92,53,73,54,92],b:[50,14,49,24,48,55,36,46,44,56,60,46,52,56,45,73,44,92,62,70,72,86],
+ c:'ยืนเท้าเอว ยกขาออกด้านข้างช้าๆ ลำตัวตั้งตรง แล้วลดลง',
+ s:['ยืนตรง มือเท้าเอว','ยกขาขวาออกด้านข้างช้าๆ ปลายเท้าชี้ไปข้างหน้า','ยกสูงเท่าที่ลำตัวยังตั้งตรงได้','ลดลงช้าๆ ทำครบแล้วสลับข้าง'],
+ x:'เอนตัวตามขาที่ยก หรือหมุนปลายเท้าชี้ขึ้น',e:'จับพนักเก้าอี้ไว้ และยกต่ำลง'},
+crunch:{n:'ครันช์',m:3,t:['core'],i:'low',lv:1,mu:'หน้าท้อง',d:'12–15 ครั้ง × 3 เซต',
+ a:[14,84,24,85,54,86,20,76,14,80,20,77,14,81,68,66,78,90,68,67,79,91],b:[26,66,32,74,54,86,34,64,26,62,34,65,26,63,68,66,78,90,68,67,79,91],
+ c:'นอนหงายชันเข่า ม้วนไหล่ขึ้นจากพื้นด้วยแรงหน้าท้อง แล้วลดลงช้าๆ',
+ s:['นอนหงาย ชันเข่า เท้าวางราบ','วางปลายนิ้วแตะข้างศีรษะเบาๆ','เกร็งหน้าท้อง ม้วนไหล่ขึ้นจากพื้น หายใจออก','ลดลงช้าๆ หายใจเข้า'],
+ x:'ใช้มือดึงคอ หรือเหวี่ยงตัวขึ้น',e:'กอดอกไว้แทน และยกขึ้นน้อยลง'},
+stretch:{n:'ยืดเหยียดด้านข้าง',m:2.5,t:['flex'],i:'low',lv:1,mu:'ลำตัวด้านข้าง ไหล่',d:'ค้างข้างละ 15–20 วินาที',slow:1,
+ a:[50,14,50,24,50,56,48,12,46,0,52,12,54,0,47,74,46,92,53,74,54,92],b:[56,16,53,26,50,56,60,14,66,2,58,16,62,4,46,74,45,92,54,74,55,92],
+ c:'ยกแขนเหนือศีรษะ เอนตัวไปด้านข้างช้าๆ ค้างไว้ แล้วสลับข้าง',
+ s:['ยืนแยกเท้ากว้างเท่าไหล่','ยกแขนทั้งสองขึ้นเหนือศีรษะ ประสานมือ','เอนลำตัวไปด้านข้างช้าๆ จนรู้สึกตึง','ค้าง 15–20 วินาที หายใจลึกๆ แล้วสลับข้าง'],
+ x:'เด้งตัวหรือกลั้นหายใจ',e:'ยกแขนทีละข้าง อีกมือเท้าเอวไว้'}
 };
 const PLANS=[
 {id:'p1',n:'เริ่มต้นสบายๆ',d:'สำหรับคนที่ไม่ได้ออกกำลังกายมานาน',w:30,r:30,k:2,m:['march','squat','kneepush','bridge','step','deadbug','stretch']},
@@ -488,7 +594,7 @@ function render(){
  }
  if(D.ex.length){h+=`<h3><span>ออกกำลังกาย</span><span>−${fmt(burn)}</span></h3>`+D.ex.map(e=>`<div class="ent"><div>${esc(e.n)}<small>${fmt(e.min)} นาที</small></div><b>−${fmt(e.k)}</b><button data-del="e:${esc(e.id)}" aria-label="ลบ">×</button></div>`).join('')}
  $('#log').innerHTML=h||'<p class="empty">ยังไม่มีบันทึก ค้นหาอาหารทางซ้ายแล้วแตะเพื่อเพิ่ม</p>';
- renderRecent();renderWeek();renderMe();renderNeeds();
+ renderRecent();renderWeek();renderMe();renderNeeds();renderGuide();
 }
 
 function renderRecent(){
@@ -519,18 +625,13 @@ function toast(msg,fn){$('#tmsg').textContent=msg;undoFn=fn;$('#tundo').style.di
 $('#tundo').addEventListener('click',()=>{if(undoFn)undoFn();undoFn=null;$('#toast').classList.remove('on')});
 
 /* ---------- workout ---------- */
-function poseSVG(p,big){
- const P=i=>p[i*2]+','+p[i*2+1];
- const L=(...ix)=>`<polyline class="fig-l" points="${ix.map(P).join(' ')}"/>`;
- return `<line class="gnd" x1="0" y1="94" x2="100" y2="94"/>${L(1,2)}${L(1,3,4)}${L(1,5,6)}${L(2,7,8)}${L(2,9,10)}<circle class="fig-h" cx="${p[0]}" cy="${p[1]}" r="${big?7:8}"/>`;
-}
 let plan=PLANS[0],steps=[],si=0,left=0,run=null,elapsed=0,burnAcc=0;
 function build(){steps=[];for(let r=0;r<plan.k;r++)plan.m.forEach((m,i)=>{steps.push({t:'w',m,s:plan.w,r});if(!(r===plan.k-1&&i===plan.m.length-1))steps.push({t:'r',m:plan.m[(i+1)%plan.m.length],s:plan.r,r})});si=0;left=steps[0].s;elapsed=0;burnAcc=0}
 const total=()=>steps.reduce((a,s)=>a+s.s,0);
 const mmss=s=>Math.floor(s/60)+':'+pad(s%60);
 function showStep(){
  const st=steps[si];const M=MOVES[st.m];
- $('#pfig').innerHTML=poseSVG(M.p,true);
+ setFig($('#pfig'),st.m);
  $('#pphase').textContent=st.t==='w'?`รอบ ${st.r+1}/${plan.k} · ท่า ${plan.m.indexOf(st.m)+1}/${plan.m.length}`:'พัก · ท่าต่อไป';
  $('#pname').textContent=M.n;$('#pcue').textContent=M.c;$('#pcount').textContent=mmss(left);
  const done=steps.slice(0,si).reduce((a,s)=>a+s.s,0)+(st.s-left);
@@ -557,7 +658,68 @@ function renderPlans(){
  $('#plans').innerHTML=PLANS.map(p=>{const t=Math.round(p.k*p.m.length*(p.w+p.r)/60);return `<button class="plan" data-plan="${p.id}" aria-pressed="${p===plan}"><b>${p.n}</b>${p.d}<br><span class="note">${t} นาที · ${p.m.length} ท่า × ${p.k} รอบ · ทำ ${p.w} วิ พัก ${p.r} วิ</span><br><span class="note">${p.m.map(m=>MOVES[m].n).join(' · ')}</span></button>`}).join('');
 }
 $('#plans').addEventListener('click',e=>{const b=e.target.closest('[data-plan]');if(!b)return;if(run){clearInterval(run);run=null}plan=PLANS.find(p=>p.id===b.dataset.plan);build();renderPlans();showStep();window.scrollTo({top:0,behavior:'smooth'})});
-$('#moves').innerHTML=Object.values(MOVES).map(M=>`<div class="mv"><svg viewBox="0 0 100 100" aria-hidden="true">${poseSVG(M.p)}</svg><div><b>${M.n}</b><p>${M.c}</p></div></div>`).join('');
+const SEG=[[1,2],[1,3,4],[1,5,6],[2,7,8],[2,9,10]];
+const FIGH='<line class="gnd" x1="0" y1="94" x2="100" y2="94"/>'+SEG.map(()=>'<polyline class="fig-l"/>').join('')+'<circle class="fig-h" r="7"/>';
+function drawFig(svg,p){const L=svg.querySelectorAll('polyline');SEG.forEach((s,i)=>L[i].setAttribute('points',s.map(j=>p[j*2]+','+p[j*2+1]).join(' ')));const c=svg.querySelector('circle');c.setAttribute('cx',p[0]);c.setAttribute('cy',p[1])}
+const FIGS=new Map();
+function setFig(svg,id){if(!svg.querySelector('polyline'))svg.innerHTML=FIGH;FIGS.set(svg,id);drawFig(svg,MOVES[id].b)}
+const still=matchMedia('(prefers-reduced-motion: reduce)');
+function anim(t){
+ if(!still.matches&&!document.hidden){
+  for(const[svg,id] of FIGS){
+   if(!svg.isConnected){FIGS.delete(svg);continue}
+   if(!svg.closest('.view.on,dialog[open]'))continue;
+   const M=MOVES[id];const k=(1-Math.cos(t/(M.slow?2600:1100)*Math.PI))/2;
+   drawFig(svg,M.a.map((v,i)=>v+(M.b[i]-v)*k));
+  }
+ }
+ requestAnimationFrame(anim);
+}
+requestAnimationFrame(anim);
+const TAGS={rec:'แนะนำสำหรับฉัน',all:'ทุกท่า',cardio:'เผาผลาญ',legs:'ขาและก้น',core:'หน้าท้องและหลัง',upper:'แขนและอก',low:'ถนอมข้อเข่า'};
+const LV=['','ง่าย','ปานกลาง','ท้าทาย'];
+let gtab='rec';
+function recList(){
+ const p=S.profile,c=calc();
+ const gentle=!p||(c&&c.bmi>=30)||p.a>=55;
+ let wk=0;for(let i=0;i<7;i++){const d=S.days[shift(today(),-i)];if(d)wk+=d.ex.reduce((a,e)=>a+e.min,0)}
+ const beg=wk<60;
+ const pool=Object.keys(MOVES).filter(k=>(MOVES[k].i==='low'||!gentle)&&k!=='stretch');
+ const out=[];
+ for(const[tag,n] of [['cardio',2],['legs',2],['core',1],['upper',1]]){
+  let got=0;
+  for(const k of pool.filter(k=>MOVES[k].t.includes(tag)).sort((x,y)=>beg?MOVES[x].lv-MOVES[y].lv:MOVES[y].lv-MOVES[x].lv)){if(got<n&&!out.includes(k)){out.push(k);got++}}
+ }
+ out.push('stretch');
+ const why=[!p?'ยังไม่ได้กรอกข้อมูลในหน้า “ตัวฉัน” จึงเริ่มจากท่าที่ไม่มีการกระโดด':gentle?'เลือกท่าที่ไม่มีการกระโดด เพื่อถนอมข้อเข่า':'รวมท่าคาร์ดิโอที่หนักขึ้นได้',beg?'7 วันที่ผ่านมาออกกำลังกาย '+wk+' นาที จึงเริ่มจากท่าง่ายก่อน':'7 วันที่ผ่านมาออกกำลังกาย '+wk+' นาที เพิ่มความท้าทายได้'];
+ return{out,why:why.join(' · ')};
+}
+function renderGuide(){
+ const R=recList();
+ $('#gtabs').innerHTML=Object.keys(TAGS).map(k=>`<button role="tab" aria-selected="${k===gtab}" data-gt="${k}">${TAGS[k]}</button>`).join('');
+ const ids=gtab==='rec'?R.out:Object.keys(MOVES).filter(k=>gtab==='all'||(gtab==='low'?MOVES[k].i==='low':MOVES[k].t.includes(gtab)));
+ $('#grec').innerHTML=gtab==='rec'?`<p>${esc(R.why)}</p><button class="lime" id="grun">เล่นชุดที่แนะนำนี้ (${Math.round(R.out.length*2*60/60)} นาที)</button>`:'';
+ const box=$('#moves');box.innerHTML=ids.map(k=>{const M=MOVES[k];return `<button class="mv" data-mv="${k}"><svg viewBox="0 0 100 100" aria-hidden="true"></svg><span><b>${M.n}</b><span class="tag">${LV[M.lv]}${M.i==='high'?' · มีกระโดด':''}</span><span class="note">${M.mu}</span><span class="note">${M.d}</span></span></button>`}).join('');
+ box.querySelectorAll('[data-mv]').forEach(b=>setFig(b.querySelector('svg'),b.dataset.mv));
+}
+function openMove(k){
+ const M=MOVES[k];
+ $('#mtitle').textContent=M.n;
+ $('#mmeta').textContent=LV[M.lv]+' · '+M.mu+' · '+M.d;
+ $('#msteps').innerHTML=M.s.map(s=>`<li>${s}</li>`).join('');
+ $('#mx').textContent=M.x;$('#me2').textContent=M.e;
+ $('#mtry').dataset.mv=k;
+ setFig($('#mfig'),k);
+ const d=$('#mdlg');if(d.showModal)d.showModal();else d.setAttribute('open','');
+}
+function closeMove(){const d=$('#mdlg');if(d.close)d.close();else d.removeAttribute('open')}
+function usePlan(p){if(run){clearInterval(run);run=null}plan=p;build();renderPlans();showStep();location.hash='workout';window.scrollTo({top:0,behavior:'smooth'})}
+$('#gtabs').addEventListener('click',e=>{const b=e.target.closest('[data-gt]');if(!b)return;gtab=b.dataset.gt;renderGuide()});
+$('#moves').addEventListener('click',e=>{const b=e.target.closest('[data-mv]');if(b)openMove(b.dataset.mv)});
+$('#grec').addEventListener('click',e=>{if(e.target.id!=='grun')return;usePlan({id:'rec',n:'ชุดแนะนำสำหรับคุณ',d:'',w:40,r:20,k:2,m:recList().out})});
+$('#mclose').addEventListener('click',closeMove);
+$('#mdlg').addEventListener('click',e=>{if(e.target.id==='mdlg')closeMove()});
+$('#mtry').addEventListener('click',()=>{const k=$('#mtry').dataset.mv;closeMove();usePlan({id:'one',n:'ฝึก'+MOVES[k].n,d:'',w:40,r:20,k:3,m:[k]})});
 $('#act').innerHTML=OTHER.map((a,i)=>`<option value="${i}">${a[0]}</option>`).join('');
 $('#aadd').addEventListener('click',()=>{const a=OTHER[+$('#act').value];const min=Math.max(1,Math.min(600,+$('#amin').value||0));const k=a[1]*3.5*kg()/200*min;day(view).ex.push({id:uid(),n:a[0],min,k:Math.round(k),t:Date.now()});changed(dayId(view));toast('บันทึก'+a[0]+' '+min+' นาที ≈ '+fmt(k)+' kcal',null)});
 function renderWeek(){
