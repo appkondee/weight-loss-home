@@ -128,6 +128,12 @@ dialog::backdrop{background:rgba(20,16,14,.5)}
 .sw .bar.ok i{background:var(--veg)}
 .tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
 .tips .card b{font-family:Prompt,sans-serif;font-weight:600;font-size:18px;display:block;margin-bottom:4px}
+.sugs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:6px}
+.sug{background:var(--bg);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.sug>b{font:700 26px/1.1 Prompt,sans-serif;color:var(--acc)}
+.sug ul{margin:0;padding-left:1.1em}
+.sug button{margin-top:auto;align-self:start}
+.sug p{margin:0}
 .menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
 .menu ul{margin:0;padding-left:1.1em}
 .warn{background:var(--plum);color:#f4f1ec}
@@ -283,6 +289,14 @@ dialog::backdrop{background:rgba(20,16,14,.5)}
    <div id="needs"></div>
   </div>
  </div></div>
+ <div class="band" style="background:var(--card)"><div class="in">
+  <h2>มื้อนี้กินอะไรดี</h2>
+  <p id="sugh"></p>
+  <div class="chips gt" id="sugm" role="tablist" aria-label="มื้อ"></div>
+  <p class="note" id="sugn" style="margin-top:10px"></p>
+  <div class="sugs" id="sugl"></div>
+  <div class="row" style="margin-top:12px"><button class="alt" id="sugmore">ดูชุดอื่น</button></div>
+ </div></div>
  <div class="band"><div class="in two">
   <div>
    <h2>เปลี่ยนนิดเดียว ลดได้เยอะ</h2>
@@ -319,6 +333,7 @@ dialog::backdrop{background:rgba(20,16,14,.5)}
      <div><label for="pw">น้ำหนักตอนนี้ (กก.)</label><input id="pw" type="number" inputmode="decimal" min="30" max="250" step="0.1" required placeholder="65"></div>
     </div>
     <div style="margin-top:10px"><label for="pact">กิจกรรมในชีวิตประจำวัน</label><select id="pact"></select></div>
+    <div style="margin-top:10px"><label for="preg">ภาคที่อยู่ (ใช้แนะนำเมนูท้องถิ่น)</label><select id="preg"></select></div>
     <div class="row" style="margin-top:10px">
      <div><label for="pg">น้ำหนักเป้าหมาย (กก.)</label><input id="pg" type="number" inputmode="decimal" min="30" max="250" step="0.1" placeholder="58"></div>
      <div><label for="ppace">ความเร็วที่ต้องการ</label><select id="ppace"><option value="0.25">ช้าๆ 0.25 กก./สัปดาห์</option><option value="0.5" selected>0.5 กก./สัปดาห์ (แนะนำ)</option><option value="0.75">0.75 กก./สัปดาห์</option></select></div>
@@ -405,7 +420,12 @@ const FOOD=[
 ['ชาเขียว/ชาดำไม่หวาน','1 แก้ว',2],['น้ำอัดลม','1 กระป๋อง',140],['น้ำอัดลมไม่มีน้ำตาล','1 กระป๋อง',1],['น้ำผลไม้กล่อง','1 กล่อง',110],
 ['เบียร์','1 กระป๋อง',150],['กล้วยหอม','1 ลูก',110],['กล้วยน้ำว้า','1 ลูก',60],['ส้ม','1 ผล',60],
 ['แอปเปิ้ล','1 ผล',80],['มะม่วงสุก','ครึ่งผล',100],['ฝรั่ง','ครึ่งผล',50],['แตงโม','6 ชิ้นคำ',50],
-['มะละกอ','6 ชิ้นคำ',60],['สับปะรด','6 ชิ้นคำ',50],['ทุเรียน','1 เม็ด',150]
+['มะละกอ','6 ชิ้นคำ',60],['สับปะรด','6 ชิ้นคำ',50],['ทุเรียน','1 เม็ด',150],
+['ขนมจีนน้ำยาป่า','1 จาน',300],['ขนมจีนน้ำเงี้ยว','1 จาน',390],['ขนมจีนแกงไตปลา','1 จาน',330],['ข้าวยำปักษ์ใต้','1 จาน',250],
+['แกงหน่อไม้','1 ถ้วย',120],['ซุปหน่อไม้','1 จาน',70],['แกงผักหวาน','1 ถ้วย',100],['แกงเห็ด','1 ถ้วย',90],
+['อ่อมไก่','1 ถ้วย',180],['แกงแค','1 ถ้วย',120],['แกงเหลือง','1 ถ้วย',120],['ต้มแซ่บกระดูกอ่อน','1 ถ้วย',200],
+['ต้มปลาน้ำใส','1 ถ้วย',150],['ลาบปลา','1 จาน',180],['น้ำพริกหนุ่ม','2 ช้อนโต๊ะ',30],['แจ่วบอง','2 ช้อนโต๊ะ',40],
+['ผักลวก/ผักสด','1 จาน',40],['น้ำเต้าหู้ไม่หวาน','1 แก้ว',80],['มะขามหวาน','5 ฝัก',120],['ข้าวหลาม','1 กระบอกเล็ก',300]
 ].map(([n,u,k],i)=>({i,n,u,k}));
 
 const MEALS={b:'มื้อเช้า',l:'มื้อกลางวัน',d:'มื้อเย็น',s:'ของว่าง'};
@@ -594,7 +614,7 @@ function render(){
  }
  if(D.ex.length){h+=`<h3><span>ออกกำลังกาย</span><span>−${fmt(burn)}</span></h3>`+D.ex.map(e=>`<div class="ent"><div>${esc(e.n)}<small>${fmt(e.min)} นาที</small></div><b>−${fmt(e.k)}</b><button data-del="e:${esc(e.id)}" aria-label="ลบ">×</button></div>`).join('')}
  $('#log').innerHTML=h||'<p class="empty">ยังไม่มีบันทึก ค้นหาอาหารทางซ้ายแล้วแตะเพื่อเพิ่ม</p>';
- renderRecent();renderWeek();renderMe();renderNeeds();renderGuide();
+ renderRecent();renderWeek();renderMe();renderNeeds();renderGuide();renderSug();
 }
 
 function renderRecent(){
@@ -753,16 +773,76 @@ function renderNeeds(){
  $('#needs').innerHTML=w?`<div class="figs" style="margin-top:14px"><div class="fig"><small>น้ำดื่ม/วัน</small><b>${(w*0.03).toFixed(1)}–${(w*0.035).toFixed(1)} ล.</b></div><div class="fig"><small>โปรตีน/วัน</small><b>${fmt(w*1.2)}–${fmt(w*1.6)} ก.</b></div><div class="fig"><small>แคลอรี่/วัน</small><b>${c?fmt(c.target):'–'}</b></div></div><p class="note" style="color:var(--onchili)">คำนวณจากน้ำหนัก ${w} กก. (น้ำ 30–35 มล./กก., โปรตีน 1.2–1.6 ก./กก. สำหรับคนที่ไม่มีโรคไต)</p>`:'';
 }
 
+/* ---------- what to eat today ---------- */
+const REG={'':'ภาคกลาง/ทั่วไป',lownorth:'ภาคเหนือตอนล่าง (เพชรบูรณ์ พิษณุโลก สุโขทัย อุตรดิตถ์ พิจิตร)',north:'ภาคเหนือตอนบน',isan:'ภาคอีสาน',south:'ภาคใต้'};
+const REGS={'':'อาหารทั่วไป',lownorth:'ภาคเหนือตอนล่าง',north:'ภาคเหนือ',isan:'อีสาน',south:'ภาคใต้'};
+// [meal, items[[food,qty]], note]
+const SETS={
+'':[
+['b',[['โจ๊กหมู',1],['ไข่ต้ม',1]],''],['b',[['ข้าวต้มหมู',1]],''],['b',[['ขนมปังโฮลวีท',2],['ไข่ต้ม',1],['นมพร่องมันเนย',1]],''],
+['l',[['ก๋วยเตี๋ยวเส้นเล็กน้ำใส',1]],'เติมผักเยอะๆ ลดน้ำตาลกับน้ำซุป'],['l',[['ข้าวกะเพราหมูสับ',1]],'สั่งไม่ใส่ไข่ดาว ข้าวครึ่งเดียว'],['l',[['ข้าวสวย',2],['แกงส้ม',1],['ไข่ต้ม',1]],''],['l',[['ส้มตำไทย',1],['ไก่ย่าง',1],['ข้าวเหนียว',1]],'เลือกไก่ย่างลอกหนัง'],
+['d',[['ข้าวกล้อง',2],['ปลานึ่งมะนาว',1],['ผัดผักรวม',1]],''],['d',[['ข้าวสวย',1],['ต้มยำกุ้งน้ำใส',1],['ไข่ตุ๋น',1]],''],['d',[['อกไก่ต้ม/ย่าง',1],['สลัดผัก น้ำสลัดใส',1],['ข้าวกล้อง',1]],''],['d',[['ยำวุ้นเส้น',1],['ต้มจืดเต้าหู้หมูสับ',1],['ข้าวสวย',1]],''],
+['s',[['ฝรั่ง',1]],''],['s',[['โยเกิร์ตไม่หวาน',1],['ส้ม',1]],''],['s',[['นมถั่วเหลืองไม่หวาน',1],['กล้วยน้ำว้า',1]],'']],
+lownorth:[
+['b',[['ข้าวเหนียว',1],['ไข่ต้ม',2]],'ข้าวเหนียวห่อเล็กพออิ่ม'],['b',[['ข้าวต้มหมู',1]],''],['b',[['น้ำเต้าหู้ไม่หวาน',1],['ไข่ต้ม',1],['ขนมปังโฮลวีท',1]],''],
+['l',[['ขนมจีนน้ำยาป่า',1],['ผักลวก/ผักสด',1]],'ขนมจีนเป็นของขึ้นชื่อแถบหล่มสัก กินผักแนมให้เยอะ'],['l',[['ส้มตำไทย',1],['ไก่ย่าง',1],['ข้าวเหนียว',1]],'ลอกหนังไก่ออก'],['l',[['ซุปหน่อไม้',1],['ไก่ย่าง',1],['ข้าวเหนียว',1]],''],['l',[['ข้าวกล้อง',1],['แกงหน่อไม้',1],['ปลาเผา',1]],'ปลาน้ำจืดจากแถบลุ่มน้ำป่าสัก'],
+['d',[['ข้าวเหนียว',1],['ปลาเผา',1],['น้ำพริกหนุ่ม',1],['ผักลวก/ผักสด',1]],''],['d',[['ข้าวสวย',1],['แกงเห็ด',1],['ไข่ต้ม',1]],'หน้าฝนมีเห็ดป่าเยอะ'],['d',[['ข้าวเหนียว',1],['อ่อมไก่',1],['ผักลวก/ผักสด',1]],''],['d',[['ข้าวสวย',1],['แกงผักหวาน',1],['ไข่ต้ม',1]],'ผักหวานป่าออกช่วงต้นปีถึงหน้าร้อน'],['d',[['ข้าวกล้อง',1],['ต้มปลาน้ำใส',1],['ลาบปลา',1]],''],
+['s',[['ฝรั่ง',1]],''],['s',[['มะขามหวาน',1]],'ของดีเพชรบูรณ์ แต่หวานมาก กินไม่เกิน 5 ฝัก'],['s',[['กล้วยน้ำว้า',1],['นมถั่วเหลืองไม่หวาน',1]],'']],
+north:[
+['b',[['ข้าวเหนียว',1],['ไข่ต้ม',2]],''],['b',[['โจ๊กหมู',1],['ไข่ต้ม',1]],''],
+['l',[['ขนมจีนน้ำเงี้ยว',1],['ผักลวก/ผักสด',1]],''],['l',[['ข้าวเหนียว',1],['น้ำพริกหนุ่ม',1],['ผักลวก/ผักสด',1],['ไก่ย่าง',1]],''],['l',[['ก๋วยเตี๋ยวเส้นเล็กน้ำใส',1]],''],
+['d',[['ข้าวสวย',1],['แกงแค',1],['ปลาเผา',1]],''],['d',[['ข้าวเหนียว',1],['ลาบหมู',1],['ผักลวก/ผักสด',1]],''],['d',[['ข้าวกล้อง',1],['แกงเห็ด',1],['ไข่ตุ๋น',1]],''],
+['s',[['ส้ม',1]],''],['s',[['ฝรั่ง',1]],'']],
+isan:[
+['b',[['ข้าวเหนียว',1],['ไข่ต้ม',2]],''],['b',[['ข้าวต้มหมู',1]],''],
+['l',[['ส้มตำปูปลาร้า',1],['ไก่ย่าง',1],['ข้าวเหนียว',1]],''],['l',[['ซุปหน่อไม้',1],['ไก่ย่าง',1],['ข้าวเหนียว',1]],''],['l',[['ลาบหมู',1],['ผักลวก/ผักสด',1],['ข้าวเหนียว',1]],''],
+['d',[['ข้าวเหนียว',1],['ปลาเผา',1],['แจ่วบอง',1],['ผักลวก/ผักสด',1]],''],['d',[['ข้าวเหนียว',1],['อ่อมไก่',1],['ผักลวก/ผักสด',1]],''],['d',[['ข้าวสวย',1],['ต้มแซ่บกระดูกอ่อน',1]],''],
+['s',[['แตงโม',1]],''],['s',[['กล้วยน้ำว้า',1]],'']],
+south:[
+['b',[['ข้าวยำปักษ์ใต้',1]],''],['b',[['โจ๊กหมู',1],['ไข่ต้ม',1]],''],
+['l',[['ขนมจีนแกงไตปลา',1],['ผักลวก/ผักสด',1]],''],['l',[['ข้าวสวย',1],['แกงเหลือง',1],['ไข่ต้ม',1]],''],
+['d',[['ข้าวกล้อง',1],['แกงเหลือง',1],['ปลาเผา',1]],''],['d',[['ข้าวสวย',1],['ต้มยำกุ้งน้ำใส',1],['ผัดผักรวม',1]],''],
+['s',[['สับปะรด',1]],''],['s',[['ฝรั่ง',1]],'']]
+};
+const SHARE={b:.25,l:.35,d:.3,s:.1};
+let sugOff=0;const hr=new Date().getHours();let sugM=hr<10?'b':hr<14?'l':hr<17?'s':'d';
+const setK=L=>L.reduce((a,[n,q])=>a+(F(n)?F(n).k*q:0),0);
+function renderSug(){
+ const r=(S.profile&&S.profile.r)||'';const m=sugM;const c=calc();
+ const D=S.days[today()]||{foods:[],ex:[]};
+ $('#sugm').innerHTML=Object.keys(MEALS).map(k=>`<button role="tab" aria-selected="${k===m}" data-sm="${k}">${MEALS[k]}</button>`).join('');
+ const target=c?c.target:2000;
+ const left=target-D.foods.reduce((a,f)=>a+f.k,0)+D.ex.reduce((a,e)=>a+e.k,0);
+ const budget=Math.max(0,Math.min(left,Math.round(target*SHARE[m]*1.15)));
+ let pool=SETS[r].filter(s=>s[0]===m);
+ if(r&&pool.length<3)pool=pool.concat(SETS[''].filter(s=>s[0]===m));
+ let fit=pool.filter(s=>setK(s[1])<=budget+40);let low=false;
+ if(!fit.length){fit=[...pool].sort((a,b)=>setK(a[1])-setK(b[1])).slice(0,1);low=true}
+ const show=[];for(let i=0;i<Math.min(3,fit.length);i++)show.push(fit[(sugOff+i)%fit.length]);
+ $('#sugh').textContent=`ตอนนี้ ${pad(new Date().getHours())}:${pad(new Date().getMinutes())} น. ถึงเวลา${MEALS[m]} · ${REGS[r]} · ไม่เกินราว ${fmt(budget)} kcal`;
+ $('#sugn').innerHTML=(r?'':'ตั้งภาคที่อยู่ในหน้า <a href="#me">ตัวฉัน</a> เพื่อให้แนะนำเมนูท้องถิ่น · ')+(low?'แคลอรี่เหลือน้อย จึงเลือกชุดที่เบาที่สุดให้ · ':'')+(c?'':'ยังไม่ได้ตั้งเป้าหมาย จึงใช้ 2,000 kcal เป็นค่าเริ่มต้น');
+ $('#sugl').innerHTML=show.map(s=>{const i=SETS[r].includes(s)?r+':'+SETS[r].indexOf(s):':'+SETS[''].indexOf(s);return `<div class="sug"><b>${fmt(setK(s[1]))} kcal</b><ul>${s[1].map(([n,q])=>`<li>${n}${q>1?' × '+q:''} <span class="note">${F(n).u}</span></li>`).join('')}</ul>${s[2]?`<p class="note">${s[2]}</p>`:''}<button data-sug="${i}">กินชุดนี้</button></div>`}).join('');
+ $('#sugmore').style.display=fit.length>3?'':'none';
+}
+$('#sugl').addEventListener('click',e=>{
+ const b=e.target.closest('[data-sug]');if(!b)return;
+ const[r,ix]=b.dataset.sug.split(':');const s=SETS[r][+ix];const m=sugM;
+ for(const[n,q] of s[1]){const f=F(n);day(today()).foods.push({id:uid(),n:f.n,u:f.u,q,k:Math.round(f.k*q),m,t:Date.now()})}
+ view=today();changed(dayId(today()));toast('เพิ่มชุดนี้ลง'+MEALS[m]+'ของวันนี้แล้ว',null);
+});
+$('#sugmore').addEventListener('click',()=>{sugOff+=3;renderSug()});
+$('#sugm').addEventListener('click',e=>{const b=e.target.closest('[data-sm]');if(!b)return;sugM=b.dataset.sm;sugOff=0;renderSug()});
+$('#preg').innerHTML=Object.keys(REG).map(k=>`<option value="${k}">${REG[k]}</option>`).join('');
 /* ---------- me ---------- */
 $('#pact').innerHTML=ACT.map(a=>`<option value="${a[0]}">${a[1]}</option>`).join('');
 function fillProfile(){
  const p=S.profile;if(!p)return;
  if(document.activeElement&&document.activeElement.closest('#pf'))return;
- $('#ps').value=p.s;$('#pa').value=p.a;$('#ph').value=p.h;$('#pw').value=latestW()||p.w;$('#pact').value=p.act;$('#pg').value=p.g||'';$('#ppace').value=p.pace;
+ $('#ps').value=p.s;$('#pa').value=p.a;$('#ph').value=p.h;$('#pw').value=latestW()||p.w;$('#pact').value=p.act;$('#preg').value=p.r||'';$('#pg').value=p.g||'';$('#ppace').value=p.pace;
 }
 $('#pf').addEventListener('submit',e=>{
  e.preventDefault();
- const p={s:$('#ps').value,a:+$('#pa').value,h:+$('#ph').value,w:+$('#pw').value,act:+$('#pact').value,g:+$('#pg').value||null,pace:+$('#ppace').value};
+ const p={s:$('#ps').value,a:+$('#pa').value,h:+$('#ph').value,w:+$('#pw').value,act:+$('#pact').value,r:$('#preg').value,g:+$('#pg').value||null,pace:+$('#ppace').value};
  if(!p.a||!p.h||!p.w)return;
  S.profile=p;
  const t=today();if(day(t).w!==p.w){day(t).w=p.w;saveLocal();push(dayId(t))}
