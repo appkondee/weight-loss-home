@@ -149,6 +149,18 @@ button.sm{min-height:40px;padding:4px 12px;font-size:15px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--plum);color:#fff;border-radius:14px;padding:8px 8px 8px 16px;display:none;align-items:center;gap:10px;z-index:9;max-width:calc(100% - 32px)}
 .toast.on{display:flex}
 .sync{font-size:13px;opacity:.85}
+.intb{background:var(--plum);color:#f4f1ec}
+.intb p,.intb .note,.intb h2,.intb h3{color:#f4f1ec}
+.intb .pbar{background:rgba(255,255,255,.2)}
+.intb .chips button{background:rgba(255,255,255,.1);color:#f4f1ec;border-color:rgba(255,255,255,.3)}
+.intb .chips button[aria-pressed=true]{background:var(--lime);color:#2f3e3d;border-color:var(--lime)}
+.intb .chips button:disabled{cursor:default;opacity:1}
+.intb .stats div{color:#f4f1ec}.intb .stats b{color:var(--lime)}
+.ih{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+.gate{display:grid;gap:8px;margin:12px 0}
+.gl{display:flex;gap:10px;align-items:flex-start;color:#f4f1ec;font-size:15px;font-weight:500}
+.gl input{width:22px;height:22px;min-height:0;flex:none;margin-top:2px}
+.nolist{padding-left:1.2em}.nolist li{margin-bottom:6px}
 .vh{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .snap{margin-top:14px}
 .snapbtn{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:14px;background:var(--plum);color:#fff;font:600 17px/1.2 Prompt,sans-serif;cursor:pointer;margin:0;padding:8px 14px;text-align:center}
@@ -193,6 +205,11 @@ button.sm{min-height:40px;padding:4px 12px;font-size:15px}
    <p class="note" style="color:var(--onchili);margin-top:12px">เหลือ = เป้าหมาย − ที่กินไป + ที่เผาผลาญจากการออกกำลังกาย</p>
    <div id="setupT"></div>
   </div>
+ </div></div>
+ <div class="band intb" id="intT" hidden><div class="in">
+  <div class="ih"><div><h2 id="intH"></h2><p id="intS" style="margin:0"></p></div><button class="lime" id="intW"></button></div>
+  <div class="pbar"><i id="intP"></i></div>
+  <div class="chips" id="intL"></div>
  </div></div>
  <div class="band"><div class="in two">
   <div>
@@ -330,6 +347,24 @@ button.sm{min-height:40px;padding:4px 12px;font-size:15px}
   <div>
    <h2>ตัวเลขของคุณ</h2>
    <div id="calc"><p class="empty">กรอกข้อมูลทางซ้ายเพื่อคำนวณแคลอรี่ที่เหมาะกับคุณ</p></div>
+  </div>
+ </div></div>
+ <div class="band intb"><div class="in two">
+  <div>
+   <h2>โหมดเร่งด่วน 28 วัน</h2>
+   <p>สำหรับคนที่อยากเห็นผลเร็ว แต่ยังปลอดภัย: กินน้อยลงจากที่ร่างกายใช้วันละราว 1,000 kcal เน้นโปรตีน ลดข้าวแป้ง ออกกำลังกายทุกวัน และมีเช็กลิสต์ประจำวันในหน้าวันนี้</p>
+   <p><b>ผลที่คาดได้จริง:</b> ราว 0.5–1 กก. ต่อสัปดาห์ หรือ 2–4 กก. ใน 4 สัปดาห์ สัปดาห์แรกอาจลดมากกว่านี้เพราะเสียน้ำ ไม่ใช่ไขมัน</p>
+   <div id="intSet"></div>
+  </div>
+  <div>
+   <h3>ห้ามทำ แม้อยากลดเร็วแค่ไหน</h3>
+   <ul class="nolist">
+    <li>อดอาหารทั้งวัน หรือกินต่ำกว่าเป้าที่แอพตั้ง กล้ามเนื้อจะหาย ระบบเผาผลาญช้าลง แล้วน้ำหนักจะเด้งกลับ</li>
+    <li>ยาลดความอ้วน ยาระบาย ยาขับปัสสาวะ ที่ไม่ได้มาจากแพทย์</li>
+    <li>งดน้ำ ใส่ชุดรีดเหงื่อ หรือซาวน่านานๆ ที่ลดได้เป็นแค่น้ำ และเสี่ยงขาดน้ำ</li>
+    <li>ออกกำลังกายหนักทุกวันจนเจ็บ ควรสลับวันหนักกับวันเดินหรือยืดเหยียด</li>
+   </ul>
+   <p class="note">หยุดทันทีและพบแพทย์ถ้าหน้ามืด ใจสั่น เจ็บหน้าอก หรือประจำเดือนผิดปกติ ครบ 28 วันแล้วควรกลับมาใช้แผนปกติอย่างน้อย 2–4 สัปดาห์ก่อนเริ่มรอบใหม่</p>
   </div>
  </div></div>
  <div class="band" style="background:var(--card)"><div class="in">
@@ -543,7 +578,7 @@ const dayId=k=>'d-'+k;
    for(const s of snap.docs){
     const d=s.data();if(!d)continue;
     if(d.kind==='profile'){seen.add('profile');if(!timers.profile&&d.p)S.profile={...d.p}}
-    else if(d.kind==='day'&&d.k){seen.add(dayId(d.k));if(!timers[dayId(d.k)])S.days[d.k]={foods:[...(d.foods||[])],ex:[...(d.ex||[])],...(d.w?{w:d.w}:{})}}
+    else if(d.kind==='day'&&d.k){seen.add(dayId(d.k));if(!timers[dayId(d.k)])S.days[d.k]={foods:[...(d.foods||[])],ex:[...(d.ex||[])],...(d.w?{w:d.w}:{}),...(d.c?{c:{...d.c}}:{})}}
    }
    DB={db,base};
    if(first){
@@ -562,10 +597,10 @@ function calc(){
  const p=S.profile;if(!p)return null;
  const w=latestW()||p.w;
  const bmr=10*w+6.25*p.h-5*p.a+(p.s==='m'?5:-161);
- const tdee=bmr*p.act;const def=p.pace*1100;const floor=p.s==='m'?1500:1200;
+ const tdee=bmr*p.act;const ix=intDay();const def=ix?1000:p.pace*1100;const floor=p.s==='m'?1500:1200;
  const raw=tdee-def;const target=Math.round(Math.max(floor,raw)/10)*10;
  const bmi=w/((p.h/100)**2);
- return{w,bmr,tdee,target,bmi,floorHit:raw<floor,floor};
+ return{w,bmr,tdee,target,bmi,floorHit:raw<floor,floor,def,ix};
 }
 const bmiCat=b=>b<18.5?'น้ำหนักน้อย':b<23?'ปกติ':b<25?'น้ำหนักเกิน':b<30?'อ้วนระดับ 1':'อ้วนระดับ 2';
 
@@ -600,7 +635,7 @@ function render(){
  }
  if(D.ex.length){h+=`<h3><span>ออกกำลังกาย</span><span>−${fmt(burn)}</span></h3>`+D.ex.map(e=>`<div class="ent"><div>${esc(e.n)}<small>${fmt(e.min)} นาที</small></div><b>−${fmt(e.k)}</b><button data-del="e:${esc(e.id)}" aria-label="ลบ">×</button></div>`).join('')}
  $('#log').innerHTML=h||'<p class="empty">ยังไม่มีบันทึก ค้นหาอาหารทางซ้ายแล้วแตะเพื่อเพิ่ม</p>';
- renderRecent();renderWeek();renderMe();renderNeeds();renderGuide();renderSug();
+ renderRecent();renderWeek();renderMe();renderNeeds();renderGuide();renderSug();renderInt();
 }
 
 function renderRecent(){
@@ -858,6 +893,7 @@ function renderSug(){
  if(r&&pool.length<3)pool=pool.concat(SETS[''].filter(s=>s[0]===m));
  let fit=pool.filter(s=>setK(s[1])<=budget+40);let low=false;
  if(!fit.length){fit=[...pool].sort((a,b)=>setK(a[1])-setK(b[1])).slice(0,1);low=true}
+ if(intDay())fit.sort((a,b)=>setK(a[1])-setK(b[1]));
  const show=[];for(let i=0;i<Math.min(3,fit.length);i++)show.push(fit[(sugOff+i)%fit.length]);
  $('#sugh').textContent=`ตอนนี้ ${pad(new Date().getHours())}:${pad(new Date().getMinutes())} น. ถึงเวลา${MEALS[m]} · ${REGS[r]} · ไม่เกินราว ${fmt(budget)} kcal`;
  $('#sugn').innerHTML=(r?'':'ตั้งภาคที่อยู่ในหน้า <a href="#me">ตัวฉัน</a> เพื่อให้แนะนำเมนูท้องถิ่น · ')+(low?'แคลอรี่เหลือน้อย จึงเลือกชุดที่เบาที่สุดให้ · ':'')+(c?'':'ยังไม่ได้ตั้งเป้าหมาย จึงใช้ 2,000 kcal เป็นค่าเริ่มต้น');
@@ -887,7 +923,7 @@ $('#pf').addEventListener('submit',e=>{
  e.preventDefault();
  const p={s:$('#ps').value,a:+$('#pa').value,h:+$('#ph').value,w:+$('#pw').value,act:+$('#pact').value,r:$('#preg').value,g:+$('#pg').value||null,pace:+$('#ppace').value};
  if(!p.a||!p.h||!p.w)return;
- S.profile=p;
+ p.x=S.profile&&S.profile.x||null;p.xw=S.profile&&S.profile.xw||null;S.profile=p;
  const t=today();if(day(t).w!==p.w){day(t).w=p.w;saveLocal();push(dayId(t))}
  changed('profile');$('#psaved').textContent='บันทึกแล้ว';setTimeout(()=>$('#psaved').textContent='',2000);
 });
@@ -902,7 +938,7 @@ function renderMe(){
    <div><b>${c.bmi.toFixed(1)}</b>BMI · ${bmiCat(c.bmi)}</div>
    ${toGo?`<div><b>${toGo.toFixed(1)} กก.</b>อีก ~${wk} สัปดาห์ (${eta})</div>`:''}
   </div>
-  <p>ร่างกายเผาผลาญขณะพัก (BMR) ประมาณ ${fmt(c.bmr)} kcal คูณระดับกิจกรรมได้ ${fmt(c.tdee)} kcal ลบ ${fmt(p.pace*1100)} kcal ต่อวัน เพื่อลดประมาณ ${p.pace} กก. ต่อสัปดาห์ (ไขมัน 1 กก. ≈ 7,700 kcal)</p>
+  <p>ร่างกายเผาผลาญขณะพัก (BMR) ประมาณ ${fmt(c.bmr)} kcal คูณระดับกิจกรรมได้ ${fmt(c.tdee)} kcal ลบ ${fmt(c.def)} kcal ต่อวัน เพื่อลดประมาณ ${c.ix?'0.5–1 กก. ต่อสัปดาห์ (โหมดเร่งด่วน)':p.pace+' กก. ต่อสัปดาห์'} (ไขมัน 1 กก. ≈ 7,700 kcal)</p>
   ${c.floorHit?`<p class="setup">เป้าหมายถูกปรับขึ้นเป็น ${fmt(c.floor)} kcal ซึ่งเป็นขั้นต่ำที่ปลอดภัย ลองเลือกความเร็วที่ช้าลง หรือเพิ่มการออกกำลังกายแทนการกินน้อยลง</p>`:''}
   <p class="note">สูตร Mifflin-St Jeor · เกณฑ์ BMI สำหรับคนเอเชีย (ปกติ 18.5–22.9)</p>`;
  }
@@ -931,6 +967,50 @@ function drawW(){
 }
 const wro=new ResizeObserver(()=>drawW());wro.observe($('#wchart'));
 
+/* ---------- intensive 28-day mode ---------- */
+const INT_DAYS=28;
+function intDay(){const x=S.profile&&S.profile.x;if(!x)return 0;const n=Math.round((parseD(today())-parseD(x))/864e5)+1;return n>=1&&n<=28?n:0}
+const ICHK=[['w','ออกกำลังกาย 30 นาทีขึ้นไป',1],['k','กินไม่เกินเป้าหมาย',1],['p','มีโปรตีนทุกมื้อ (ไข่ ไก่ ปลา เต้าหู้)'],['c','ข้าว/แป้งไม่เกิน 1 ทัพพีต่อมื้อ'],['s','ไม่มีน้ำหวาน ขนม ของทอด'],['h','ดื่มน้ำ'],['n','นอน 7 ชั่วโมงขึ้นไป'],['d','ไม่กินอะไรหลัง 2 ทุ่ม']];
+function intChecks(){
+ const D=S.days[today()]||{foods:[],ex:[]};const c=calc();const m=D.c||{};
+ const ex=D.ex.reduce((a,e)=>a+e.min,0);const eat=D.foods.reduce((a,f)=>a+f.k,0)-D.ex.reduce((a,e)=>a+e.k,0);
+ return ICHK.map(([k,t,auto])=>({k,t:k==='h'?'ดื่มน้ำ '+(kg()*0.035).toFixed(1)+' ลิตร':t,auto,on:k==='w'?ex>=30:k==='k'?(D.foods.length>0&&c&&eat<=c.target):!!m[k]}));
+}
+function renderInt(){
+ const n=intDay();const c=calc();const p=S.profile;
+ const box=$('#intT');box.hidden=!n;
+ if(n){
+  const L=intChecks();const done=L.filter(x=>x.on).length;
+  const gentle=c&&(c.bmi>=30||p.a>=55);
+  $('#intH').textContent=`โหมดเร่งด่วน วันที่ ${n} จาก ${INT_DAYS}`;
+  $('#intS').textContent=`เป้าหมายวันนี้ ${fmt(c.target)} kcal · ทำได้ ${done}/${L.length} ข้อ`;
+  $('#intP').style.width=(n/INT_DAYS*100)+'%';
+  $('#intL').innerHTML=L.map(x=>`<button aria-pressed="${x.on}" ${x.auto?'disabled title="ระบบนับให้จากบันทึก"':''} data-ic="${x.k}">${x.on?'✓ ':''}${x.t}</button>`).join('');
+  $('#intW').dataset.plan=gentle?'p2':'p3';$('#intW').textContent='เวิร์กเอาต์วันนี้: '+(gentle?'ถนอมข้อเข่า':'HIIT')+' แล้วเดินเร็วอีก 20–30 นาที';
+ }
+ // settings card in ตัวฉัน
+ const st=$('#intSet');if(!st)return;
+ if(!p||!c){st.innerHTML='<p class="empty">กรอกข้อมูลด้านบนก่อน แล้วค่อยเริ่มโหมดเร่งด่วน</p>';return}
+ if(n){
+  const lost=(p.xw&&latestW())?p.xw-latestW():0;
+  st.innerHTML=`<div class="stats"><div><b>${n}/${INT_DAYS}</b>วัน</div><div><b>${fmt(c.target)}</b>kcal ต่อวัน</div><div><b>${lost>0?lost.toFixed(1):'0'} กก.</b>ลดไปแล้ว (เทียบวันเริ่ม)</div></div><button class="alt" id="intStop">หยุดโหมดเร่งด่วน</button>`;
+  return;
+ }
+ if(c.bmi<23){st.innerHTML=`<p>BMI ของคุณ ${c.bmi.toFixed(1)} อยู่ในเกณฑ์ปกติแล้ว ไม่แนะนำโหมดเร่งด่วน ใช้แผนปกติจะดีต่อร่างกายมากกว่า</p>`;return}
+ const raw=c.tdee-1000,fl=p.s==='m'?1500:1200;
+ st.innerHTML=`<p>เป้าหมายจะเป็น <b>${fmt(Math.round(Math.max(raw,fl)/10)*10)} kcal ต่อวัน</b> (ลดจากที่ร่างกายใช้วันละราว 1,000 kcal แต่ไม่ต่ำกว่า ${fmt(fl)} kcal ซึ่งเป็นขั้นต่ำที่ปลอดภัยเมื่อไม่มีแพทย์ดูแล)</p>
+ <div class="gate">${[['g1','ไม่ได้ตั้งครรภ์หรือให้นมบุตร'],['g2','ไม่มีเบาหวาน โรคหัวใจ โรคไต และไม่เคยมีปัญหาการกินผิดปกติ (เช่น อดอาหาร ล้วงคอ)'],['g3','อายุ 18 ปีขึ้นไป และจะหยุดทันทีถ้าหน้ามืด ใจสั่น หรืออ่อนเพลียมาก']].map(([id,t])=>`<label class="gl"><input type="checkbox" id="${id}"> ${t}</label>`).join('')}</div>
+ <button id="intGo">เริ่มโหมดเร่งด่วน 28 วัน</button>`;
+}
+$('#intL').addEventListener('click',e=>{const b=e.target.closest('[data-ic]');if(!b||b.disabled)return;const D=day(today());D.c={...(D.c||{})};D.c[b.dataset.ic]=!D.c[b.dataset.ic];changed(dayId(today()))});
+$('#intW').addEventListener('click',()=>{const p=PLANS.find(x=>x.id===$('#intW').dataset.plan);if(p)usePlan(p)});
+$('#v-me').addEventListener('click',e=>{
+ if(e.target.id==='intGo'){
+  if(!['g1','g2','g3'].every(id=>$('#'+id).checked)){toast('กรุณาอ่านและติ๊กครบทั้ง 3 ข้อก่อน',null);return}
+  S.profile={...S.profile,x:today(),xw:latestW()};changed('profile');toast('เริ่มโหมดเร่งด่วนแล้ว สู้ๆ ครับ',null);location.hash='today';
+ }
+ if(e.target.id==='intStop'){const old=S.profile.x;S.profile={...S.profile,x:null};changed('profile');toast('หยุดโหมดเร่งด่วนแล้ว',()=>{S.profile={...S.profile,x:old};changed('profile')})}
+});
 /* ---------- events ---------- */
 $('#fq').addEventListener('input',search);
 $('#fres').addEventListener('click',e=>{const b=e.target.closest('[data-food]');if(!b)return;const f=FOOD[+b.dataset.food];addFood(f.n,f.u,f.k)});
