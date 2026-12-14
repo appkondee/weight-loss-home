@@ -207,7 +207,7 @@ button.sm{min-height:40px;padding:4px 12px;font-size:15px}
   </div>
  </div></div>
  <div class="band intb" id="intT" hidden><div class="in">
-  <div class="ih"><div><h2 id="intH"></h2><p id="intS" style="margin:0"></p></div><button class="lime" id="intW"></button></div>
+  <div class="ih"><div><h2 id="intH"></h2><p id="intS" style="margin:0"></p></div><div class="row"><button class="lime" id="intW"></button><button class="alt" data-ihide="1">ซ่อน</button></div></div>
   <div class="pbar"><i id="intP"></i></div>
   <div class="chips" id="intL"></div>
  </div></div>
@@ -349,9 +349,10 @@ button.sm{min-height:40px;padding:4px 12px;font-size:15px}
    <div id="calc"><p class="empty">กรอกข้อมูลทางซ้ายเพื่อคำนวณแคลอรี่ที่เหมาะกับคุณ</p></div>
   </div>
  </div></div>
- <div class="band intb"><div class="in two">
+ <div class="band intb" id="intMini" hidden><div class="in ih"><p style="margin:0">โหมดเร่งด่วน 28 วัน ถูกซ่อนอยู่<span id="intMiniS"></span></p><button class="alt" id="intShow">แสดง</button></div></div>
+ <div class="band intb" id="intMe"><div class="in two">
   <div>
-   <h2>โหมดเร่งด่วน 28 วัน</h2>
+   <div class="ih"><h2>โหมดเร่งด่วน 28 วัน</h2><button class="alt" data-ihide="1">ซ่อน</button></div>
    <p>สำหรับคนที่อยากเห็นผลเร็ว แต่ยังปลอดภัย: กินน้อยลงจากที่ร่างกายใช้วันละราว 1,000 kcal เน้นโปรตีน ลดข้าวแป้ง ออกกำลังกายทุกวัน และมีเช็กลิสต์ประจำวันในหน้าวันนี้</p>
    <p><b>ผลที่คาดได้จริง:</b> ราว 0.5–1 กก. ต่อสัปดาห์ หรือ 2–4 กก. ใน 4 สัปดาห์ สัปดาห์แรกอาจลดมากกว่านี้เพราะเสียน้ำ ไม่ใช่ไขมัน</p>
    <div id="intSet"></div>
@@ -923,7 +924,7 @@ $('#pf').addEventListener('submit',e=>{
  e.preventDefault();
  const p={s:$('#ps').value,a:+$('#pa').value,h:+$('#ph').value,w:+$('#pw').value,act:+$('#pact').value,r:$('#preg').value,g:+$('#pg').value||null,pace:+$('#ppace').value};
  if(!p.a||!p.h||!p.w)return;
- p.x=S.profile&&S.profile.x||null;p.xw=S.profile&&S.profile.xw||null;S.profile=p;
+ p.x=S.profile&&S.profile.x||null;p.xw=S.profile&&S.profile.xw||null;p.xh=!!(S.profile&&S.profile.xh);S.profile=p;
  const t=today();if(day(t).w!==p.w){day(t).w=p.w;saveLocal();push(dayId(t))}
  changed('profile');$('#psaved').textContent='บันทึกแล้ว';setTimeout(()=>$('#psaved').textContent='',2000);
 });
@@ -978,8 +979,9 @@ function intChecks(){
 }
 function renderInt(){
  const n=intDay();const c=calc();const p=S.profile;
- const box=$('#intT');box.hidden=!n;
- if(n){
+ const hid=!!(p&&p.xh);$('#intMe').hidden=hid;$('#intMini').hidden=!hid;$('#intMiniS').textContent=n?' (ยังทำงานอยู่ วันที่ '+n+'/28 เป้าหมายแคลอรี่ยังใช้ของโหมดนี้)':'';
+ const box=$('#intT');box.hidden=!n||hid;
+ if(n&&!hid){
   const L=intChecks();const done=L.filter(x=>x.on).length;
   const gentle=c&&(c.bmi>=30||p.a>=55);
   $('#intH').textContent=`โหมดเร่งด่วน วันที่ ${n} จาก ${INT_DAYS}`;
@@ -1003,6 +1005,8 @@ function renderInt(){
  <button id="intGo">เริ่มโหมดเร่งด่วน 28 วัน</button>`;
 }
 $('#intL').addEventListener('click',e=>{const b=e.target.closest('[data-ic]');if(!b||b.disabled)return;const D=day(today());D.c={...(D.c||{})};D.c[b.dataset.ic]=!D.c[b.dataset.ic];changed(dayId(today()))});
+document.addEventListener('click',e=>{const h=e.target.closest('[data-ihide]');if(h&&S.profile){S.profile={...S.profile,xh:true};changed('profile');toast('ซ่อนโหมดเร่งด่วนแล้ว กดแสดงได้ที่หน้าตัวฉัน',()=>{S.profile={...S.profile,xh:false};changed('profile')})}});
+$('#intShow').addEventListener('click',()=>{S.profile={...S.profile,xh:false};changed('profile')});
 $('#intW').addEventListener('click',()=>{const p=PLANS.find(x=>x.id===$('#intW').dataset.plan);if(p)usePlan(p)});
 $('#v-me').addEventListener('click',e=>{
  if(e.target.id==='intGo'){
