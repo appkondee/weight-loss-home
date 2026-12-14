@@ -154,6 +154,7 @@ button.sm{min-height:40px;padding:4px 12px;font-size:15px}
 .water{background:rgba(255,255,255,.35);border-radius:16px;padding:12px 14px;margin-top:10px}
 .wh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;font-weight:600}
 .wh b{font-family:Prompt,sans-serif}
+.wb{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.wb button{min-height:40px;padding:4px 12px;font-size:15px}
 .wg{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
 .wg svg{width:20px;height:28px}
 .gl0{fill:rgba(255,255,255,.6);stroke:var(--plum);stroke-width:1.4}
@@ -212,9 +213,10 @@ button.sm{min-height:40px;padding:4px 12px;font-size:15px}
     <div class="fig"><small>เผาผลาญเพิ่ม</small><b id="fb">0</b></div>
    </div>
    <div class="water">
-    <div class="wh"><span>น้ำดื่ม <b id="wtt"></b></span><span class="row"><button class="ic" id="wtm" aria-label="ลบ 1 แก้ว">−</button><button class="lime" id="wtp">+1 แก้ว</button></span></div>
+    <div class="wh"><span>น้ำดื่ม <b id="wtt"></b></span><button class="ic" id="wtm" aria-label="ลบรายการล่าสุด">−</button></div>
+    <div class="wb"><button class="lime" data-wt="250">+ แก้ว 250</button><button class="lime" data-wt="350">+ ขวดเล็ก 350</button><button class="lime" data-wt="600">+ ขวด 600</button></div>
     <div class="wg" id="wtg"></div>
-    <p class="note" style="color:var(--onchili);margin:4px 0 0">1 แก้ว = 250 มล.</p>
+    <p class="note" style="color:var(--onchili);margin:4px 0 0">หน่วยเป็นมิลลิลิตร ปุ่ม − ลบรายการล่าสุด</p>
    </div>
    <div id="setupT"></div>
   </div>
@@ -580,7 +582,7 @@ const dayId=k=>'d-'+k;
    for(const s of snap.docs){
     const d=s.data();if(!d)continue;
     if(d.kind==='profile'){seen.add('profile');if(!timers.profile&&d.p)S.profile={...d.p}}
-    else if(d.kind==='day'&&d.k){seen.add(dayId(d.k));if(!timers[dayId(d.k)])S.days[d.k]={foods:[...(d.foods||[])],ex:[...(d.ex||[])],...(d.w?{w:d.w}:{}),...(d.c?{c:{...d.c}}:{}),...(d.wt?{wt:d.wt}:{})}}
+    else if(d.kind==='day'&&d.k){seen.add(dayId(d.k));if(!timers[dayId(d.k)])S.days[d.k]={foods:[...(d.foods||[])],ex:[...(d.ex||[])],...(d.w?{w:d.w}:{}),...(d.c?{c:{...d.c}}:{}),...(d.wt?{wt:d.wt}:{}),...(d.wh?{wh:[...d.wh]}:{})}}
    }
    DB={db,base};
    if(first){
@@ -1019,8 +1021,8 @@ function renderWater(){
  $('#wtg').innerHTML=[...Array(Math.max(n,f))].map((_,i)=>`<svg viewBox="0 0 20 28" aria-hidden="true" class="${i<f?'on':''}"><path d="M3 3 L5 25 H15 L17 3Z" class="gl0"/>${i<f?'<path d="M4.2 9 L5.6 24 H14.4 L15.8 9Z" class="gl1"/>':''}</svg>`).join('');
  $('#wtm').disabled=!v;
 }
-function addWater(d){const D=day(view);D.wt=Math.max(0,(D.wt||0)+d);changed(dayId(view))}
-$('#wtp').addEventListener('click',()=>addWater(GL));
+function addWater(d){const D=day(view);const h=[...(D.wh||[])];if(d>0)h.push(d);else d=-(h.pop()||GL);D.wh=h;D.wt=Math.max(0,(D.wt||0)+d);changed(dayId(view))}
+document.querySelector('.wb').addEventListener('click',e=>{const b=e.target.closest('[data-wt]');if(b)addWater(+b.dataset.wt)});
 $('#wtm').addEventListener('click',()=>addWater(-GL));
 /* ---------- events ---------- */
 $('#fq').addEventListener('input',search);
