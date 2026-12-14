@@ -151,6 +151,13 @@ button.sm{min-height:40px;padding:4px 12px;font-size:15px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--plum);color:#fff;border-radius:14px;padding:8px 8px 8px 16px;display:none;align-items:center;gap:10px;z-index:9;max-width:calc(100% - 32px)}
 .toast.on{display:flex}
 .sync{font-size:13px;opacity:.85}
+.water{background:rgba(255,255,255,.35);border-radius:16px;padding:12px 14px;margin-top:10px}
+.wh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;font-weight:600}
+.wh b{font-family:Prompt,sans-serif}
+.wg{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.wg svg{width:20px;height:28px}
+.gl0{fill:rgba(255,255,255,.6);stroke:var(--plum);stroke-width:1.4}
+.gl1{fill:#7fb2c9}
 .intb{background:var(--plum);color:#f4f1ec}
 .intb p,.intb .note,.intb h2,.intb h3{color:#f4f1ec}
 .intb .pbar{background:rgba(255,255,255,.2)}
@@ -203,6 +210,11 @@ button.sm{min-height:40px;padding:4px 12px;font-size:15px}
     <div class="fig"><small>เป้าหมาย</small><b id="ft">–</b></div>
     <div class="fig"><small>กินไป</small><b id="fe">0</b></div>
     <div class="fig"><small>เผาผลาญเพิ่ม</small><b id="fb">0</b></div>
+   </div>
+   <div class="water">
+    <div class="wh"><span>น้ำดื่ม <b id="wtt"></b></span><span class="row"><button class="ic" id="wtm" aria-label="ลบ 1 แก้ว">−</button><button class="lime" id="wtp">+1 แก้ว</button></span></div>
+    <div class="wg" id="wtg"></div>
+    <p class="note" style="color:var(--onchili);margin:4px 0 0">1 แก้ว = 250 มล.</p>
    </div>
    <div id="setupT"></div>
   </div>
@@ -568,13 +580,13 @@ const dayId=k=>'d-'+k;
    for(const s of snap.docs){
     const d=s.data();if(!d)continue;
     if(d.kind==='profile'){seen.add('profile');if(!timers.profile&&d.p)S.profile={...d.p}}
-    else if(d.kind==='day'&&d.k){seen.add(dayId(d.k));if(!timers[dayId(d.k)])S.days[d.k]={foods:[...(d.foods||[])],ex:[...(d.ex||[])],...(d.w?{w:d.w}:{}),...(d.c?{c:{...d.c}}:{})}}
+    else if(d.kind==='day'&&d.k){seen.add(dayId(d.k));if(!timers[dayId(d.k)])S.days[d.k]={foods:[...(d.foods||[])],ex:[...(d.ex||[])],...(d.w?{w:d.w}:{}),...(d.c?{c:{...d.c}}:{}),...(d.wt?{wt:d.wt}:{})}}
    }
    DB={db,base};
    if(first){
     first=false;
     if(S.profile&&!seen.has('profile'))write('profile');
-    for(const k in S.days){const x=S.days[k];if(!seen.has(dayId(k))&&(x.foods.length||x.ex.length||x.w))write(dayId(k))}
+    for(const k in S.days){const x=S.days[k];if(!seen.has(dayId(k))&&(x.foods.length||x.ex.length||x.w||x.wt))write(dayId(k))}
     setSync('ซิงก์กับบัญชีของคุณแล้ว เปิดจากเครื่องไหนก็เห็นข้อมูลเดียวกัน');
    }
    saveLocal();fillProfile();render();
@@ -625,7 +637,7 @@ function render(){
  }
  if(D.ex.length){h+=`<h3><span>ออกกำลังกาย</span><span>−${fmt(burn)}</span></h3>`+D.ex.map(e=>`<div class="ent"><div>${esc(e.n)}<small>${fmt(e.min)} นาที</small></div><b>−${fmt(e.k)}</b><button data-del="e:${esc(e.id)}" aria-label="ลบ">×</button></div>`).join('')}
  $('#log').innerHTML=h||'<p class="empty">ยังไม่มีบันทึก ค้นหาอาหารทางซ้ายแล้วแตะเพื่อเพิ่ม</p>';
- renderRecent();renderWeek();renderMe();renderNeeds();renderGuide();renderSug();renderInt();
+ renderRecent();renderWeek();renderMe();renderNeeds();renderGuide();renderSug();renderInt();renderWater();
 }
 
 function renderRecent(){
@@ -954,11 +966,11 @@ const wro=new ResizeObserver(()=>drawW());wro.observe($('#wchart'));
 /* ---------- intensive 28-day mode ---------- */
 const INT_DAYS=28;
 function intDay(){const x=S.profile&&S.profile.x;if(!x)return 0;const n=Math.round((parseD(today())-parseD(x))/864e5)+1;return n>=1&&n<=28?n:0}
-const ICHK=[['w','ออกกำลังกาย 30 นาทีขึ้นไป',1],['k','กินไม่เกินเป้าหมาย',1],['p','มีโปรตีนทุกมื้อ (ไข่ ไก่ ปลา เต้าหู้)'],['c','ข้าว/แป้งไม่เกิน 1 ทัพพีต่อมื้อ'],['s','ไม่มีน้ำหวาน ขนม ของทอด'],['h','ดื่มน้ำ'],['n','นอน 7 ชั่วโมงขึ้นไป'],['d','ไม่กินอะไรหลัง 2 ทุ่ม']];
+const ICHK=[['w','ออกกำลังกาย 30 นาทีขึ้นไป',1],['k','กินไม่เกินเป้าหมาย',1],['p','มีโปรตีนทุกมื้อ (ไข่ ไก่ ปลา เต้าหู้)'],['c','ข้าว/แป้งไม่เกิน 1 ทัพพีต่อมื้อ'],['s','ไม่มีน้ำหวาน ขนม ของทอด'],['h','ดื่มน้ำ',1],['n','นอน 7 ชั่วโมงขึ้นไป'],['d','ไม่กินอะไรหลัง 2 ทุ่ม']];
 function intChecks(){
  const D=S.days[today()]||{foods:[],ex:[]};const c=calc();const m=D.c||{};
  const ex=D.ex.reduce((a,e)=>a+e.min,0);const eat=D.foods.reduce((a,f)=>a+f.k,0)-D.ex.reduce((a,e)=>a+e.k,0);
- return ICHK.map(([k,t,auto])=>({k,t:k==='h'?'ดื่มน้ำ '+(kg()*0.035).toFixed(1)+' ลิตร':t,auto,on:k==='w'?ex>=30:k==='k'?(D.foods.length>0&&c&&eat<=c.target):!!m[k]}));
+ return ICHK.map(([k,t,auto])=>({k,t:k==='h'?'ดื่มน้ำ '+(wGoal()/1000).toFixed(1)+' ลิตร':t,auto,on:k==='h'?(D.wt||0)>=wGoal():k==='w'?ex>=30:k==='k'?(D.foods.length>0&&c&&eat<=c.target):!!m[k]}));
 }
 function renderInt(){
  const n=intDay();const c=calc();const p=S.profile;
@@ -998,6 +1010,18 @@ $('#v-me').addEventListener('click',e=>{
  }
  if(e.target.id==='intStop'){const old=S.profile.x;S.profile={...S.profile,x:null};changed('profile');toast('หยุดโหมดเร่งด่วนแล้ว',()=>{S.profile={...S.profile,x:old};changed('profile')})}
 });
+/* ---------- water ---------- */
+const GL=250;
+const wGoal=()=>Math.max(1500,Math.round(kg()*35/GL)*GL);
+function renderWater(){
+ const D=S.days[view]||{};const v=D.wt||0,g=wGoal(),n=Math.ceil(g/GL),f=Math.round(v/GL);
+ $('#wtt').textContent=`${+(v/1000).toFixed(2)} / ${+(g/1000).toFixed(2)} ลิตร`;
+ $('#wtg').innerHTML=[...Array(Math.max(n,f))].map((_,i)=>`<svg viewBox="0 0 20 28" aria-hidden="true" class="${i<f?'on':''}"><path d="M3 3 L5 25 H15 L17 3Z" class="gl0"/>${i<f?'<path d="M4.2 9 L5.6 24 H14.4 L15.8 9Z" class="gl1"/>':''}</svg>`).join('');
+ $('#wtm').disabled=!v;
+}
+function addWater(d){const D=day(view);D.wt=Math.max(0,(D.wt||0)+d);changed(dayId(view))}
+$('#wtp').addEventListener('click',()=>addWater(GL));
+$('#wtm').addEventListener('click',()=>addWater(-GL));
 /* ---------- events ---------- */
 $('#fq').addEventListener('input',search);
 $('#fres').addEventListener('click',e=>{const b=e.target.closest('[data-food]');if(!b)return;const f=FOOD[+b.dataset.food];addFood(f.n,f.u,f.k)});
