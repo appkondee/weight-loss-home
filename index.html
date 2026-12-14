@@ -148,6 +148,13 @@ button.sm{min-height:40px;padding:4px 12px;font-size:15px}
 .stats div b{display:block;font:700 30px/1.1 Prompt,sans-serif;color:var(--acc)}
 .stats div{font-size:14px;font-weight:600;color:var(--mute)}
 #wchart{width:100%;height:220px;display:block}
+.chatfab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:8;width:56px;height:56px;min-height:56px;padding:0;border-radius:50%;background:var(--lime);color:var(--plum);font-size:28px;display:grid;place-items:center;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+.cb{display:flex;flex-direction:column;gap:8px;height:min(52vh,460px);overflow-y:auto;padding:6px 2px 8px;overscroll-behavior:contain}
+.msg{max-width:84%;padding:9px 13px;border-radius:18px;font-size:15px;line-height:1.5;white-space:pre-line}
+.msg.bot{background:var(--card);border-bottom-left-radius:6px;align-self:flex-start}.msg.me{background:var(--plum);color:#fff;border-bottom-right-radius:6px;align-self:flex-end}.msg.ty{color:var(--mute)}
+.qr{display:flex;gap:8px;overflow-x:auto;padding:6px 0 10px}.qr button{flex:none;min-height:38px;padding:4px 13px;font-size:14px;background:var(--bg);color:var(--plum);border:2px solid var(--plum);font-weight:500}
+.qr button.do{background:var(--lime);border-color:var(--lime)}
+.cin{display:flex;gap:8px}.cin input{flex:1;min-height:46px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;font:inherit;font-size:16px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--plum);color:#fff;border-radius:14px;padding:8px 8px 8px 16px;display:none;align-items:center;gap:10px;z-index:9;max-width:calc(100% - 32px)}
 .toast.on{display:flex}
 .sync{font-size:13px;opacity:.85}
@@ -400,6 +407,15 @@ button.sm{min-height:40px;padding:4px 12px;font-size:15px}
     <button class="lime" id="mtry">ฝึกท่านี้ 3 รอบ</button>
    </div>
   </div>
+ </div>
+</dialog>
+<button class="chatfab" id="chatBtn" aria-label="คุยกับน้องแตงกวา">🥒</button>
+<dialog id="chatdlg" aria-labelledby="chatT">
+ <div class="dlg">
+  <div class="dh"><h2 id="chatT" style="font-size:24px">🥒 น้องแตงกวา <small style="display:block;font-size:14px;font-weight:400;color:var(--mute);margin-top:4px">เพื่อนบ่นตอนหิว</small></h2><button class="ic" id="chatX" aria-label="ปิด">×</button></div>
+  <div class="cb" id="chatLog"></div>
+  <div class="qr" id="chatQR"></div>
+  <form class="cin" id="chatForm"><input id="chatIn" placeholder="บ่นมาได้เลย เช่น หิวจัง" autocomplete="off" enterkeyhint="send"><button type="submit">ส่ง</button></form>
  </div>
 </dialog>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button class="lime" id="tundo">เลิกทำ</button></div>
@@ -1048,6 +1064,62 @@ function route(){
  if(r==='me')drawW();
 }
 window.addEventListener('hashchange',route);
+/* ---------- chat bot: น้องแตงกวา ---------- */
+{
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const mealNow=()=>{const h=new Date().getHours();return h>=22||h<5?'s':h<10?'b':h<14?'l':h<17?'s':'d'};
+function ctx(){
+ const t=today(),D=S.days[t]||{foods:[],ex:[]},c=calc();
+ const eaten=D.foods.reduce((a,f)=>a+f.k,0),burn=D.ex.reduce((a,e)=>a+e.k,0);
+ const left=c?c.target-eaten+burn:null,h=new Date().getHours(),night=h>=22||h<5;
+ const ws=Object.keys(S.days).filter(k=>S.days[k].w).sort(),w0=ws.length?S.days[ws[0]].w:null,w1=ws.length?S.days[ws[ws.length-1]].w:null;
+ return{c,eaten,burn,left,night,h,water:D.wt||0,lost:w0&&w1?w0-w1:0,floor:c?c.floor:1200}}
+const LIGHT=FOOD.filter(f=>f.k>=20&&f.k<=220&&!/^ข้าวสวย|^ข้าวกล้อง|^ข้าวเหนียว|น้ำตาล|น้ำมัน/.test(f.n));
+function snack(max){const L=LIGHT.filter(f=>f.k<=max);if(!L.length)return null;const a=pick(L);let b=pick(L);for(let i=0;i<5&&b===a;i++)b=pick(L);
+ return[a,b].filter((x,i,arr)=>arr.indexOf(x)===i).map(f=>`${f.n} (${f.u}) ~${fmt(f.k)} kcal`).join(" หรือ ")}
+function kcalLine(x){if(!x.c)return "ยังไม่ได้ตั้งค่าเป้าหมาย ไปตั้งที่หน้า “ตัวฉัน” ก่อนนะ จะได้บอกได้ว่ากินได้อีกเท่าไหร่";
+ return x.left>=0?`วันนี้กินไป ${fmt(x.eaten)} kcal เหลือกินได้อีก ~${fmt(x.left)} kcal`:`วันนี้กินเกินเป้าไป ${fmt(-x.left)} kcal ไม่เป็นไรนะ พรุ่งนี้เริ่มใหม่ได้`}
+function findFood(t){let best=null;for(const f of FOOD){const n=f.n.replace(/\s*\(.*?\)\s*/g,"").split(/\s*\+\s*/)[0];for(const v of [n,n.replace(/^ข้าว(?=.{3,})/,"")])if(v.length>=2&&t.includes(v)&&(!best||v.length>best[1].length))best=[f,v]}return best?best[0]:null}
+function reply(q){
+ const x=ctx(),t=q.trim(),chips=[];let r;
+ const water=()=>chips.push({t:"ดื่มน้ำ 1 แก้ว 💧",act:"water"});
+ const f=findFood(t);
+ if(/ขอบคุณ|ขอบใจ/.test(t))r=pick(["ด้วยความยินดี 🥒","สู้ ๆ นะ เป็นกำลังใจให้","หิวเมื่อไหร่มาบ่นใหม่ได้เลย"]);
+ else if(/อด|ไม่กิน|งดข้าว|ไม่ทานข้าว|กินน้อยๆ|กินให้น้อยที่สุด/.test(t))r=`อย่าอดอาหารนะ 🥺 ร่างกายต้องการพลังงานอย่างน้อยราววันละ ${fmt(x.floor)} kcal ไม่งั้นจะหิวหนักแล้วกินเยอะทีหลัง และเผาผลาญช้าลง\nกินให้ครบมื้อ เน้นโปรตีนกับผัก จะอิ่มนานกว่า\n${kcalLine(x)}`;
+ else if(f&&/กิน|ทาน|ซื้อ|สั่ง|ไป|แล้ว|มา/.test(t)){r=`${pick(["อร่อยไหม 😋","ได้กินแล้วดีเลย","โอเค!"])} ${f.n} (${f.u}) ประมาณ ${fmt(f.k)} kcal\nจะให้บันทึกเป็น${MEALS[mealNow()]}เลยไหม`;chips.push({t:`บันทึก ${f.n} ${fmt(f.k)} kcal`,act:"food",f})}
+ else if(/เหลือ|กี่แคล|แคลอรี่|แคล/.test(t))r=kcalLine(x)+(x.c?`\nเป้าหมายวันนี้ ${fmt(x.c.target)} kcal · ออกกำลังกายเผาไป ${fmt(x.burn)} kcal`:"");
+ else if(/หมูกระทะ|ชาบู|บุฟเฟ่|ปิ้งย่าง|สุกี้/.test(t))r=`ได้อยู่แล้ว อย่าให้ลดน้ำหนักแล้วไม่มีความสุข 🔥\nเคล็ดลับ: เลือกหมูไม่ติดมัน อกไก่ กุ้ง ปลา เติมผักเยอะ ๆ ซุปน้ำใส ลดน้ำจิ้มหวาน และไม่ต้องตักข้าวเพิ่ม\n${kcalLine(x)}\nกินเสร็จแล้วบันทึกไว้นะ`;
+ else if(/หวาน|ชานม|ชาไข่มุก|ขนม|ไอติม|ไอศกรีม|เค้ก|ช็อก|โดนัท|น้ำอัดลม/.test(t))r=`อยากของหวานเป็นเรื่องปกติ 🍓\nลองเปลี่ยนเป็นผลไม้ โยเกิร์ตไม่หวาน หรือชาไม่ใส่น้ำตาลก่อน\nถ้ายังอยากจริง ๆ สั่งหวานน้อย กินครึ่งเดียวแล้วบันทึกไว้ ไม่ต้องรู้สึกผิด\n${kcalLine(x)}`;
+ else if(/ท้อ|ไม่ลด|ไม่ลง|เบื่อ|เครียด|อ้วน|เหนื่อย|ขี้เกียจ/.test(t))r=pick(["เข้าใจเลย ลดน้ำหนักมันไม่ได้ลงทุกวัน 🫂","เก่งมากแล้วที่ยังพยายามอยู่"])+(x.lost>0.2?`\nตั้งแต่เริ่มบันทึก ลดไปแล้ว ${x.lost.toFixed(1)} กก. นะ!`:"")+`\nน้ำหนักขึ้นลงวันต่อวันได้ 1–2 กก. จากน้ำในร่างกาย ดูแนวโน้มเป็นสัปดาห์ดีกว่า\nวันนี้ดื่มน้ำ นอนให้พอ ขยับตัวสักหน่อยก็พอแล้ว`;
+ else if(x.night&&/หิว|ดึก|นอนไม่หลับ/.test(t)){const s=snack(Math.min(150,Math.max(60,x.left||150)));r=pick(["หิวตอนดึกทรมานจริง 🌙","ดึกแล้วยังไม่นอนอีก"])+`\nลองดื่มน้ำอุ่น 1 แก้วก่อน แล้วรอ 10 นาที${s?`\nถ้ายังหิว กินเบา ๆ อย่าง ${s}`:""}\nแล้วรีบนอนนะ นอนน้อยทำให้หิวเก่งกว่าเดิม\n${kcalLine(x)}`;water()}
+ else if(/หิว|ท้องร้อง|กินอะไรดี|กินไรดี|ยังไม่ได้กิน|อยากกิน/.test(t)){const mx=x.left==null?250:Math.max(60,Math.min(250,x.left));const s=snack(mx);
+  r=pick(["หิวเหมือนกันเลย 🥒","ท้องร้องแล้วใช่ไหม","มาถูกที่แล้ว"])+`\n${kcalLine(x)}\nลองดื่มน้ำก่อน 1 แก้ว บางทีร่างกายกระหายแต่คิดว่าหิว${s?`\nถ้ายังหิว ลอง ${s}`:""}${x.left!=null&&x.left>400?`\nหรือถ้าถึงเวลาอาหารแล้ว ไปดูเมนูแนะนำในหน้า “กินอย่างไร” ได้เลย`:""}`;water()}
+ else r=pick(["ฟังอยู่นะ 🥒 บ่นมาได้เลย","โอ๋ ๆ","อืมม เข้าใจ ๆ"])+`\nถ้าหิวพิมพ์ “หิว” อยากรู้ว่ากินได้อีกเท่าไหร่พิมพ์ “เหลือกี่แคล” หรือบอกว่ากินอะไรไป เช่น “กินข้าวมันไก่ไป”`;
+ return{r,chips}}
+let hist=[];try{hist=JSON.parse(localStorage.getItem('slim.chat')||'[]')}catch(e){}
+const saveH=()=>{try{localStorage.setItem('slim.chat',JSON.stringify(hist.slice(-40)))}catch(e){}};
+let pend=[];
+function add(w,t){hist.push({w,t});saveH();const d=document.createElement('div');d.className='msg '+w;d.textContent=t;$('#chatLog').appendChild(d);$('#chatLog').scrollTop=1e9}
+function qr(extra){pend=extra||[];$('#chatQR').innerHTML=pend.map((c,i)=>`<button type="button" class="do" data-i="${i}">${esc(c.t)}</button>`).join('')+["หิวจัง","เหลือกี่แคล","อยากกินของหวาน","อยากกินหมูกระทะ","ท้อแล้ว"].map(x=>`<button type="button">${x}</button>`).join('')}
+function say(q){add('me',q);const ty=document.createElement('div');ty.className='msg bot ty';ty.textContent='กำลังพิมพ์…';$('#chatLog').appendChild(ty);$('#chatLog').scrollTop=1e9;
+ const {r,chips}=reply(q);setTimeout(()=>{ty.remove();add('bot',r);qr(chips)},500+Math.min(900,r.length*5))}
+function openChat(){
+ $('#chatLog').innerHTML='';for(const m of hist.slice(-30)){const d=document.createElement('div');d.className='msg '+m.w;d.textContent=m.t;$('#chatLog').appendChild(d)}
+ const dl=$('#chatdlg');if(dl.showModal)dl.showModal();else dl.setAttribute('open','');qr();
+ let at=0;try{at=+localStorage.getItem('slim.chat.at')||0}catch(e){}
+ if(!hist.length||Date.now()-at>3*3600e3){const x=ctx();add('bot',(x.night?'ยังไม่นอนอีก 🌙 ':'สวัสดี 🥒 ')+pick(['หิวแล้วใช่ไหม บ่นมาได้เลย','วันนี้เป็นยังไงบ้าง','มีอะไรอยากบ่นไหม'])+'\n'+kcalLine(x))}
+ try{localStorage.setItem('slim.chat.at',Date.now())}catch(e){}
+ setTimeout(()=>{$('#chatLog').scrollTop=1e9},50)}
+$('#chatBtn').addEventListener('click',openChat);
+$('#chatX').addEventListener('click',()=>{const d=$('#chatdlg');if(d.close)d.close();else d.removeAttribute('open')});
+$('#chatForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#chatIn').value.trim();if(!v)return;$('#chatIn').value='';say(v)});
+$('#chatQR').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.i!=null){const c=pend[+b.dataset.i];const t=today();
+  if(c.act==='water'){const D=day(t);D.wh=[...(D.wh||[]),250];D.wt=(D.wt||0)+250;changed(dayId(t));add('bot','บันทึกน้ำ 250 มล. แล้ว 💧 วันนี้ดื่มไป '+fmt(D.wt)+' มล.');qr()}
+  else if(c.act==='food'){const f=c.f;day(t).foods.push({id:uid(),n:f.n,u:f.u,q:1,k:f.k,m:mealNow(),t:Date.now()});changed(dayId(t));add('bot',`บันทึก ${f.n} ${fmt(f.k)} kcal แล้ว ✅\n`+kcalLine(ctx()));qr()}
+  return}
+ say(b.textContent)});
+}
 build();renderPlans();showStep();fillProfile();render();route();
 }
 </script>
