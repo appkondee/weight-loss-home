@@ -310,7 +310,7 @@ button.sm{min-height:40px;padding:4px 12px;font-size:15px}
    <div class="chips gt" id="sugm" role="tablist" aria-label="มื้อ"></div>
    <p class="note" id="sugn" style="margin-top:10px;color:var(--onchili)"></p>
    <div class="sugs" id="sugl"></div>
-   <div class="row" style="margin-top:12px"><button class="alt" id="sugmore">ดูชุดอื่น</button></div>
+   <div class="row" style="margin-top:12px"><button class="lime" id="sugmore">สุ่มเมนูใหม่</button></div>
   </div>
  </div></div>
  <div class="band"><div class="in">
@@ -878,7 +878,8 @@ south:[
 ['s',[['สับปะรด',1]],''],['s',[['ฝรั่ง',1]],'']]
 };
 const SHARE={b:.25,l:.35,d:.3,s:.1};
-let sugOff=0,sugSel=0;const hr=new Date().getHours();let sugM=hr<10?'b':hr<14?'l':hr<17?'s':'d';
+let sugOff=0,sugSel=0,sugSeed=0;
+const shuf=(a,seed)=>{let x=seed||1;const r=()=>(x=(x*16807)%2147483647)/2147483647;const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};const hr=new Date().getHours();let sugM=hr<10?'b':hr<14?'l':hr<17?'s':'d';
 const setK=L=>L.reduce((a,[n,q])=>a+(F(n)?F(n).k*q:0),0);
 function renderSug(){
  const r=(S.profile&&S.profile.r)||'';const m=sugM;const c=calc();
@@ -888,17 +889,17 @@ function renderSug(){
  const left=target-D.foods.reduce((a,f)=>a+f.k,0)+D.ex.reduce((a,e)=>a+e.k,0);
  const budget=Math.max(0,Math.min(left,Math.round(target*SHARE[m]*1.15)));
  let pool=SETS[r].filter(s=>s[0]===m);
- if(r&&pool.length<3)pool=pool.concat(SETS[''].filter(s=>s[0]===m));
+ if(r&&(pool.length<3||sugSeed))pool=pool.concat(SETS[''].filter(s=>s[0]===m));
  let fit=pool.filter(s=>setK(s[1])<=budget+40);let low=false;
  if(!fit.length){fit=[...pool].sort((a,b)=>setK(a[1])-setK(b[1])).slice(0,1);low=true}
- if(intDay())fit.sort((a,b)=>setK(a[1])-setK(b[1]));
+ if(sugSeed)fit=shuf(fit,sugSeed);else if(intDay())fit.sort((a,b)=>setK(a[1])-setK(b[1]));
  const show=[];for(let i=0;i<Math.min(3,fit.length);i++)show.push(fit[(sugOff+i)%fit.length]);
  $('#sugh').textContent=`${REGS[r]} · ไม่เกินราว ${fmt(budget)} kcal`;
  $('#sugn').innerHTML=(r?'':'อยากได้เมนูท้องถิ่น ตั้งภาคได้ที่ <a href="#me">ตัวฉัน</a> ')+(low?'แคลอรี่เหลือน้อย จึงเลือกชุดที่เบาที่สุดให้':'');
  const sel=show[Math.min(sugSel,show.length-1)]||show[0];
  $('#tray').innerHTML=sel?traySVG(sel[1],true):'';$('#trayk').textContent=sel?'ชุดนี้ประมาณ '+fmt(setK(sel[1]))+' kcal':'';
  $('#sugl').innerHTML=show.map((s,j)=>{const i=SETS[r].includes(s)?r+':'+SETS[r].indexOf(s):':'+SETS[''].indexOf(s);return `<div class="sug" data-pick="${j}" aria-current="${s===sel}"><svg viewBox="0 0 220 200" aria-hidden="true">${traySVG(s[1],false)}</svg><div><b>${fmt(setK(s[1]))} kcal</b><ul>${s[1].map(([n,q])=>`<li>${n}${q>1?' × '+q:''} <span class="note">${F(n).u}</span></li>`).join('')}</ul>${s[2]?`<p class="note">${s[2]}</p>`:''}<div class="row" style="margin-top:6px"><button class="sm" data-sug="${i}">กินชุดนี้</button></div></div></div>`}).join('');
- $('#sugmore').style.display=fit.length>3?'':'none';
+ $('#sugmore').style.display=pool.length>1?'':'none';
 }
 $('#sugl').addEventListener('click',e=>{
  const p=e.target.closest('[data-pick]');
@@ -907,8 +908,8 @@ $('#sugl').addEventListener('click',e=>{
  for(const[n,q] of s[1]){const f=F(n);day(today()).foods.push({id:uid(),n:f.n,u:f.u,q,k:Math.round(f.k*q),m,t:Date.now()})}
  view=today();changed(dayId(today()));toast('เพิ่มชุดนี้ลง'+MEALS[m]+'ของวันนี้แล้ว',null);
 });
-$('#sugmore').addEventListener('click',()=>{sugOff+=3;sugSel=0;renderSug()});
-$('#sugm').addEventListener('click',e=>{const b=e.target.closest('[data-sm]');if(!b)return;sugM=b.dataset.sm;sugOff=0;sugSel=0;renderSug()});
+$('#sugmore').addEventListener('click',()=>{const prev=$('#sugl').textContent;for(let t=0;t<6;t++){sugSeed=1+Math.floor(Math.random()*2147483000);sugOff=0;sugSel=0;renderSug();if($('#sugl').textContent!==prev)break}});
+$('#sugm').addEventListener('click',e=>{const b=e.target.closest('[data-sm]');if(!b)return;sugM=b.dataset.sm;sugOff=0;sugSel=0;sugSeed=0;renderSug()});
 $('#preg').innerHTML=Object.keys(REG).map(k=>`<option value="${k}">${REG[k]}</option>`).join('');
 /* ---------- me ---------- */
 $('#pact').innerHTML=ACT.map(a=>`<option value="${a[0]}">${a[1]}</option>`).join('');
