@@ -155,6 +155,7 @@ button.sm{min-height:40px;padding:4px 12px;font-size:15px}
 .qr{display:flex;gap:8px;overflow-x:auto;padding:6px 0 10px}.qr button{flex:none;min-height:38px;padding:4px 13px;font-size:14px;background:var(--bg);color:var(--plum);border:2px solid var(--plum);font-weight:500}
 .qr button.do{background:var(--lime);border-color:var(--lime)}
 .cin{display:flex;gap:8px}.cin input{flex:1;min-height:46px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;font:inherit;font-size:16px}
+main{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--plum);color:#fff;border-radius:14px;padding:8px 8px 8px 16px;display:none;align-items:center;gap:10px;z-index:9;max-width:calc(100% - 32px)}
 .toast.on{display:flex}
 .sync{font-size:13px;opacity:.85}
@@ -179,14 +180,42 @@ button.sm{min-height:40px;padding:4px 12px;font-size:15px}
 .gl input{width:22px;height:22px;min-height:0;flex:none;margin-top:2px}
 .intd{margin:4px 0 12px}.intd summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
 .nolist{padding-left:1.2em}.nolist li{margin-bottom:6px}
-.vh{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
-.snap{margin-top:14px}
-.snapbtn{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:14px;background:var(--plum);color:#fff;font:600 17px/1.2 Prompt,sans-serif;cursor:pointer;margin:0;padding:8px 14px;text-align:center}
-.snap input:focus-visible+div,.snapbtn:focus-within{outline:3px solid #2f7bff}
-#sout .card{margin-top:10px}
-#sout img{width:100%;max-height:220px;object-fit:cover;border-radius:12px;display:block;margin-bottom:10px}
-.sitem{display:grid;grid-template-columns:auto minmax(0,1fr) 6em;gap:8px;align-items:center;margin-bottom:8px}
-.sitem input[type=checkbox]{width:24px;height:24px;min-height:0}
+details.fold>summary,details.info>summary{list-style:none;cursor:pointer}
+details.fold>summary::-webkit-details-marker,details.info>summary::-webkit-details-marker{display:none}
+details.fold>summary{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:8px 18px;border-radius:14px;border:2px solid var(--line);background:var(--card);font:600 17px/1.2 Prompt,"IBM Plex Sans Thai",sans-serif}
+details.fold>summary::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s}
+details.fold[open]>summary::after{transform:rotate(-135deg) translateY(-2px)}
+details.fold[open]>summary{margin-bottom:14px;background:var(--plum);color:#fff;border-color:var(--plum)}
+details.fold+details.fold{margin-top:10px}
+.folds{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.folds>details{width:100%}
+details.info{margin-top:6px}
+details.info>summary{display:inline-flex;align-items:center;gap:6px;min-height:40px;font-size:14px;font-weight:600;color:var(--mute)}
+details.info>summary::before{content:"i";display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1.5px solid currentColor;font:700 12px/1 Prompt,sans-serif}
+details.info[open]>summary{margin-bottom:4px}
+details.info p{font-size:14px;color:var(--mute)}
+.calh{max-width:560px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.calh h2{margin:0}
+.calm button:disabled{opacity:.35;cursor:default}
+.calm{display:flex;align-items:center;gap:6px;font-weight:600}.calm span{min-width:7.5em;text-align:center}
+.calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:14px;max-width:560px}
+.calg .dw{text-align:center;font-size:13px;font-weight:600;color:var(--mute)}
+.calg button{min-height:0;aspect-ratio:1/1;padding:4px 2px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-weight:600;background:var(--bg);color:var(--ink);border:2px solid var(--line)}
+.calg button small{font-size:11px;font-weight:500;line-height:1.1;opacity:.85}
+.calg button:disabled{opacity:.35;cursor:default}
+.calg button.ok{background:#cfe0c8;border-color:#cfe0c8;color:#2f4a2c}
+.calg button.lite{background:#efdcb8;border-color:#efdcb8;color:#5a4320}
+.calg button.over{background:#e4b6a5;border-color:#e4b6a5;color:#5e2c1c}
+.calg button.low{background:#c9dbe3;border-color:#c9dbe3;color:#244451}
+.calg button.td{outline:2px dashed var(--plum);outline-offset:1px}
+.calg button[aria-pressed=true]{border-color:var(--plum);border-width:3px}
+.calk{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:13px;color:var(--mute)}
+.calk i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-1px}
+.cals{margin:10px 0 0;font-weight:600}
+#cald .card{margin-top:12px;max-width:560px}
+#cald .card p{margin:.2em 0}
+#bkout .card{margin-top:12px;max-width:560px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 @media(max-width:760px){.hero .in,.two,.player,.plate{grid-template-columns:minmax(0,1fr)}.ring{width:min(78%,300px)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -223,7 +252,6 @@ button.sm{min-height:40px;padding:4px 12px;font-size:15px}
     <div class="wh"><span>น้ำดื่ม <b id="wtt"></b></span><button class="ic" id="wtm" aria-label="ลบรายการล่าสุด">−</button></div>
     <div class="wb"><button class="lime" data-wt="250">+ แก้ว 250</button><button class="lime" data-wt="350">+ ขวดเล็ก 350</button><button class="lime" data-wt="600">+ ขวด 600</button></div>
     <div class="wg" id="wtg"></div>
-    <p class="note" style="color:var(--onchili);margin:4px 0 0">หน่วยเป็นมิลลิลิตร ปุ่ม − ลบรายการล่าสุด</p>
    </div>
    <div id="setupT"></div>
   </div>
@@ -278,15 +306,15 @@ button.sm{min-height:40px;padding:4px 12px;font-size:15px}
  </div></div>
  <div class="band"><div class="in">
   <h2>โปรแกรมไม่ใช้อุปกรณ์</h2>
-  <p class="note">วอร์มอัพก่อนเสมอ หยุดทันทีถ้าเจ็บหน้าอก หน้ามืด หรือปวดข้อ</p>
   <div class="plans" id="plans"></div>
+  <details class="info"><summary>ข้อควรระวัง</summary><p>วอร์มอัพก่อนเสมอ หยุดทันทีถ้าเจ็บหน้าอก หน้ามืด หรือปวดข้อ</p></details>
  </div></div>
  <div class="band" style="background:var(--card)"><div class="in two">
   <div>
    <h2>7 วันที่ผ่านมา</h2>
    <div class="big" id="wsum">0 นาที</div>
-   <p class="note">คำแนะนำขององค์การอนามัยโลก: ผู้ใหญ่ควรออกกำลังกายระดับปานกลาง 150–300 นาทีต่อสัปดาห์ และเสริมสร้างกล้ามเนื้ออย่างน้อย 2 วัน</p>
    <div class="week" id="week"></div>
+   <details class="info"><summary>ควรออกกำลังกายเท่าไหร่</summary><p>องค์การอนามัยโลกแนะนำให้ผู้ใหญ่ออกกำลังกายระดับปานกลาง 150–300 นาทีต่อสัปดาห์ และเสริมสร้างกล้ามเนื้ออย่างน้อย 2 วัน</p></details>
   </div>
   <div>
    <h2>บันทึกกิจกรรมอื่น</h2>
@@ -295,15 +323,16 @@ button.sm{min-height:40px;padding:4px 12px;font-size:15px}
     <div style="flex-basis:90px"><label for="amin">นาที</label><input id="amin" type="number" inputmode="numeric" min="1" max="600" value="30"></div>
     <div style="flex:0 0 auto"><button id="aadd">บันทึก</button></div>
    </div>
-   <p class="note" style="margin-top:10px">แคลอรี่ที่เผาผลาญคำนวณจากค่า MET กับน้ำหนักตัว เป็นค่าประมาณ</p>
+   <details class="info"><summary>คิดแคลอรี่อย่างไร</summary><p>แคลอรี่ที่เผาผลาญคำนวณจากค่า MET กับน้ำหนักตัว เป็นค่าประมาณ</p></details>
   </div>
  </div></div>
  <div class="band"><div class="in">
-  <h2>แนะนำท่าออกกำลังกาย</h2>
+  <details class="fold" id="gfold"><summary>คู่มือท่าออกกำลังกาย</summary>
   <p class="note">แตะที่ท่าเพื่อดูวิธีทำ</p>
   <div class="chips gt" id="gtabs" role="tablist" aria-label="หมวดท่า"></div>
   <div id="grec" class="grec"></div>
   <div class="moves" id="moves"></div>
+  </details>
  </div></div>
 </section>
 
@@ -319,18 +348,17 @@ button.sm{min-height:40px;padding:4px 12px;font-size:15px}
    <div class="sugs" id="sugl"></div>
   </div>
  </div></div>
- <div class="band"><div class="in">
-  <h2>เปลี่ยนนิดเดียว ลดได้เยอะ</h2>
+ <div class="band"><div class="in folds">
+  <details class="fold"><summary>เปลี่ยนนิดเดียว ลดได้เยอะ</summary>
   <div class="swap" id="swaps"></div>
- </div></div>
- <div class="band" style="background:var(--card)"><div class="in">
-  <h2>นิสัยที่ช่วยให้ลดได้จริง</h2>
+  </details>
+  <details class="fold"><summary>นิสัยที่ช่วยให้ลดได้จริง</summary>
   <div id="needs"></div>
   <ul class="tipl" id="tips"></ul>
- </div></div>
- <div class="band warn"><div class="in">
-  <h3>ข้อควรรู้</h3>
+  </details>
+  <details class="info"><summary>ข้อควรรู้</summary>
   <p>แคลอรี่ในแอพเป็นค่าประมาณ และเป็นคำแนะนำทั่วไป ไม่ใช่คำวินิจฉัยทางการแพทย์ ถ้ามีโรคประจำตัว ตั้งครรภ์ ให้นมบุตร หรืออายุต่ำกว่า 18 ปี ควรปรึกษาแพทย์ก่อน และไม่ควรกินต่ำกว่าวันละ 1,200 kcal (หญิง) หรือ 1,500 kcal (ชาย)</p>
+  </details>
  </div></div>
 </section>
 
@@ -338,7 +366,7 @@ button.sm{min-height:40px;padding:4px 12px;font-size:15px}
 <section class="view" id="v-me">
  <div class="band"><div class="in two">
   <div>
-   <h2>ข้อมูลของฉัน</h2>
+   <details class="fold" id="pfd" open><summary>ข้อมูลของฉัน</summary>
    <form id="pf">
     <div class="row">
      <div><label for="ps">เพศ</label><select id="ps"><option value="f">หญิง</option><option value="m">ชาย</option></select></div>
@@ -356,6 +384,7 @@ button.sm{min-height:40px;padding:4px 12px;font-size:15px}
     </div>
     <div class="row" style="margin-top:14px"><button type="submit">บันทึกและคำนวณ</button><span class="note" id="psaved"></span></div>
    </form>
+   </details>
   </div>
   <div>
    <h2>ตัวเลขของคุณ</h2>
@@ -377,6 +406,14 @@ button.sm{min-height:40px;padding:4px 12px;font-size:15px}
   </details>
   <div id="intSet"></div>
  </div></div>
+ <div class="band"><div class="in">
+  <div class="calh"><h2>ปฏิทินแคลอรี่</h2><div class="calm"><button class="ic" id="calp" aria-label="เดือนก่อน">‹</button><span id="calt"></span><button class="ic" id="caln" aria-label="เดือนถัดไป">›</button></div></div>
+  <p class="cals" id="cals"></p>
+  <div class="calg" id="calg"></div>
+  <div class="calk"><span><i style="background:#cfe0c8"></i>ตามเป้า</span><span><i style="background:#efdcb8"></i>เกินเล็กน้อย</span><span><i style="background:#e4b6a5"></i>เกินมาก</span><span><i style="background:#c9dbe3"></i>กินน้อยเกินไป</span><span><i style="border:2px solid var(--line)"></i>ไม่ได้บันทึก</span></div>
+  <div id="cald"></div>
+  <details class="info"><summary>คิดอย่างไร</summary><p>เทียบอาหารที่บันทึกกับเป้าหมายแคลอรี่ปัจจุบัน บวกแคลอรี่ที่เผาจากกิจกรรมวันนั้น เกินไม่เกิน 200 kcal นับเป็นเกินเล็กน้อย ถ้ากินลบที่เผาแล้วต่ำกว่าขั้นต่ำปลอดภัย (หญิง 1,200 ชาย 1,500 kcal) จะขึ้นสีฟ้า อาจกินน้อยเกินไปหรือบันทึกไม่ครบ</p></details>
+ </div></div>
  <div class="band" style="background:var(--card)"><div class="in">
   <h2>กราฟน้ำหนัก</h2>
   <div class="row" style="max-width:560px">
@@ -384,11 +421,17 @@ button.sm{min-height:40px;padding:4px 12px;font-size:15px}
    <div><label for="wv">น้ำหนัก (กก.)</label><input id="wv" type="number" inputmode="decimal" step="0.1" min="30" max="250"></div>
    <div style="flex:0 0 auto"><button id="wadd">บันทึก</button></div>
   </div>
-  <p class="note" style="margin-top:8px">ชั่งตอนเช้าหลังเข้าห้องน้ำ ก่อนกินอาหาร สัปดาห์ละ 1–2 ครั้ง น้ำหนักขึ้นลงวันละ 0.5–1 กก. เป็นเรื่องปกติ ดูแนวโน้มทั้งเดือน</p>
-  <svg id="wchart" role="img" aria-label="กราฟน้ำหนัก"></svg>
+  <svg id="wchart" role="img" aria-label="กราฟน้ำหนัก" style="margin-top:12px"></svg>
+  <details class="info"><summary>ชั่งน้ำหนักอย่างไรให้แม่น</summary><p>ชั่งตอนเช้าหลังเข้าห้องน้ำ ก่อนกินอาหาร สัปดาห์ละ 1–2 ครั้ง น้ำหนักขึ้นลงวันละ 0.5–1 กก. เป็นเรื่องปกติ ดูแนวโน้มทั้งเดือน</p></details>
  </div></div>
  <div class="band"><div class="in">
-  <p class="sync" id="sync">ข้อมูลเก็บไว้ในเครื่องนี้</p>
+  <h2>สำรองข้อมูล</h2>
+  <p>ข้อมูลอยู่ในเครื่องนี้เท่านั้น ควรสำรองไว้สัปดาห์ละครั้ง และก่อนเปลี่ยนมือถือ</p>
+  <div class="btns"><button id="bkgo">สำรองข้อมูล</button><button class="alt" id="bkopen">กู้คืนจากไฟล์</button></div>
+  <input id="bkfile" type="file" accept=".txt,.json,text/plain,application/json" hidden aria-label="ไฟล์สำรองข้อมูล">
+  <p class="note" id="bkat" style="margin:10px 0 0"></p>
+  <div id="bkout" role="status"></div>
+  <details class="info"><summary>ทำอย่างไร</summary><p>กดสำรองข้อมูล แล้วบันทึกไฟล์ลงเครื่องหรือส่งเข้าแชท LINE ของตัวเอง ไฟล์มีน้ำหนัก ส่วนสูง อายุ และบันทึกทั้งหมด จึงไม่ควรส่งให้คนอื่น เวลาย้ายเครื่อง ให้เปิดแอพในเครื่องใหม่ กดกู้คืนจากไฟล์ แล้วเลือกไฟล์นั้น</p></details>
  </div></div>
 </section>
 </main>
@@ -409,10 +452,10 @@ button.sm{min-height:40px;padding:4px 12px;font-size:15px}
   </div>
  </div>
 </dialog>
-<button class="chatfab" id="chatBtn" aria-label="คุยกับน้องแตงกวา">🥒</button>
+<button class="chatfab" id="chatBtn" aria-label="คุยกับน้องกิมจิ">🥬</button>
 <dialog id="chatdlg" aria-labelledby="chatT">
  <div class="dlg">
-  <div class="dh"><h2 id="chatT" style="font-size:24px">🥒 น้องแตงกวา <small style="display:block;font-size:14px;font-weight:400;color:var(--mute);margin-top:4px">เพื่อนบ่นตอนหิว</small></h2><button class="ic" id="chatX" aria-label="ปิด">×</button></div>
+  <div class="dh"><h2 id="chatT" style="font-size:24px">🥬 น้องกิมจิ <small style="display:block;font-size:14px;font-weight:400;color:var(--mute);margin-top:4px">เพื่อนบ่นตอนหิว</small></h2><button class="ic" id="chatX" aria-label="ปิด">×</button></div>
   <div class="cb" id="chatLog"></div>
   <div class="qr" id="chatQR"></div>
   <form class="cin" id="chatForm"><input id="chatIn" placeholder="บ่นมาได้เลย เช่น หิวจัง" autocomplete="off" enterkeyhint="send"><button type="submit">ส่ง</button></form>
@@ -571,45 +614,7 @@ const day=k=>S.days[k]||(S.days[k]={foods:[],ex:[]});
 const latestW=()=>{const ks=Object.keys(S.days).filter(k=>S.days[k].w).sort();return ks.length?S.days[ks[ks.length-1]].w:(S.profile?S.profile.w:null)};
 const kg=()=>latestW()||65;
 
-/* ---------- sync ---------- */
-let DB=null;const timers={},chain={};
-const setSync=t=>{$('#sync').textContent=t};
-function write(id){
- if(!DB)return;
- const data=id==='profile'?{kind:'profile',p:S.profile}:{kind:'day',k:id.slice(2),...S.days[id.slice(2)]};
- const copy=JSON.parse(JSON.stringify(data));
- chain[id]=(chain[id]||Promise.resolve()).then(()=>DB.db.doc(DB.base+'/'+id).set(copy)).then(()=>{delete timers[id];setSync('ซิงก์กับบัญชีของคุณแล้ว เปิดจากเครื่องไหนก็เห็นข้อมูลเดียวกัน')}).catch(()=>{delete timers[id];setSync('บันทึกออนไลน์ไม่สำเร็จ ข้อมูลยังอยู่ในเครื่องนี้')});
-}
-function push(id){if(!DB)return;clearTimeout(timers[id]);timers[id]=setTimeout(()=>write(id),600)}
-function changed(id){saveLocal();push(id);render()}
-const dayId=k=>'d-'+k;
-
-(async()=>{
- try{
-  if(!window.claude||!window.claude.use)return;
-  const user=await window.claude.use('user');const db=await window.claude.use('db');
-  if(!db||!user)return;
-  const me=await user.id();if(!me)return;
-  const base='data/users/'+me;let first=true;
-  db.collection(base).onSnapshot(snap=>{
-   if(snap.metadata&&snap.metadata.fromCache)return;
-   const seen=new Set();
-   for(const s of snap.docs){
-    const d=s.data();if(!d)continue;
-    if(d.kind==='profile'){seen.add('profile');if(!timers.profile&&d.p)S.profile={...d.p}}
-    else if(d.kind==='day'&&d.k){seen.add(dayId(d.k));if(!timers[dayId(d.k)])S.days[d.k]={foods:[...(d.foods||[])],ex:[...(d.ex||[])],...(d.w?{w:d.w}:{}),...(d.c?{c:{...d.c}}:{}),...(d.wt?{wt:d.wt}:{}),...(d.wh?{wh:[...d.wh]}:{})}}
-   }
-   DB={db,base};
-   if(first){
-    first=false;
-    if(S.profile&&!seen.has('profile'))write('profile');
-    for(const k in S.days){const x=S.days[k];if(!seen.has(dayId(k))&&(x.foods.length||x.ex.length||x.w||x.wt))write(dayId(k))}
-    setSync('ซิงก์กับบัญชีของคุณแล้ว เปิดจากเครื่องไหนก็เห็นข้อมูลเดียวกัน');
-   }
-   saveLocal();fillProfile();render();
-  },()=>setSync('เชื่อมต่อออนไลน์ไม่ได้ ข้อมูลเก็บไว้ในเครื่องนี้'));
- }catch(e){}
-})();
+function changed(){saveLocal();render()}
 
 /* ---------- calc ---------- */
 function calc(){
@@ -623,6 +628,51 @@ function calc(){
 }
 const bmiCat=b=>b<18.5?'น้ำหนักน้อย':b<23?'ปกติ':b<25?'น้ำหนักเกิน':b<30?'อ้วนระดับ 1':'อ้วนระดับ 2';
 
+/* ---------- calorie calendar ---------- */
+let calY=null,calMo=null,calSel=null;
+function calDay(k,c){
+ const D=S.days[k];const f=D&&D.foods||[],x=D&&D.ex||[];
+ const eaten=f.reduce((a,v)=>a+v.k,0),burn=x.reduce((a,v)=>a+v.k,0);
+ if(!f.length||!c)return{eaten,burn,st:f.length?'log':'none'};
+ const lim=c.target+burn,diff=eaten-lim;
+ const st=eaten-burn<c.floor-100?'low':diff<=0?'ok':diff<=200?'lite':'over';
+ if(st==='low'&&k===today())return{eaten,burn,lim,diff,st:'prog'};
+ return{eaten,burn,lim,diff,st};
+}
+const CALST={ok:'ตามเป้า',lite:'เกินเล็กน้อย',over:'เกินมาก',low:'กินน้อยเกินไป',none:'ไม่ได้บันทึก',log:'บันทึกแล้ว (ยังไม่ได้ตั้งเป้า)',prog:'วันนี้ยังกินไม่ครบ'};
+function renderCal(){
+ const t=today(),T=parseD(t);
+ if(calY===null){calY=T.getFullYear();calMo=T.getMonth()}
+ $('#calt').textContent=MON[calMo]+' '+(calY+543);
+ $('#caln').disabled=calY>T.getFullYear()||(calY===T.getFullYear()&&calMo>=T.getMonth());
+ const c=calc();const first=new Date(calY,calMo,1).getDay(),n=new Date(calY,calMo+1,0).getDate();
+ let h=DOW.map(d=>`<div class="dw">${d}</div>`).join('')+'<div></div>'.repeat(first);
+ const cnt={ok:0,lite:0,over:0,low:0,logged:0};
+ for(let d=1;d<=n;d++){
+  const k=calY+'-'+pad(calMo+1)+'-'+pad(d);
+  if(k>t){h+=`<button disabled aria-label="${d}">${d}</button>`;continue}
+  const r=calDay(k,c);
+  if(r.st!=='none'){cnt.logged++;if(cnt[r.st]!==undefined)cnt[r.st]++}
+  const sub=r.lim!==undefined?(r.diff>0?'+'+fmt(r.diff):fmt(r.eaten)):'';
+  h+=`<button class="${r.st}${k===t?' td':''}" data-cal="${k}" aria-pressed="${k===calSel}" aria-label="${d} ${CALST[r.st]}">${d}${sub?`<small>${sub}</small>`:''}</button>`;
+ }
+ $('#calg').innerHTML=h;
+ $('#cals').textContent=!c?'ตั้งค่าเป้าหมายที่ด้านบนก่อน ปฏิทินจะบอกได้ว่าแต่ละวันเป็นอย่างไร':cnt.logged?`ตามเป้า ${cnt.ok} จาก ${cnt.logged} วันที่บันทึก`+(cnt.lite?` · เกินเล็กน้อย ${cnt.lite}`:'')+(cnt.over?` · เกินมาก ${cnt.over}`:'')+(cnt.low?` · น้อยเกินไป ${cnt.low}`:''):'เดือนนี้ยังไม่มีบันทึกอาหาร';
+ renderCalD(c);
+}
+function renderCalD(c){
+ const box=$('#cald');if(!calSel){box.innerHTML='';return}
+ const r=calDay(calSel,c);
+ box.innerHTML=`<div class="card"><b>${dLabel(calSel)}${calSel===today()?' (วันนี้)':''}</b> · ${CALST[r.st]}
+ ${r.st==='none'?'':`<p>กิน ${fmt(r.eaten)} kcal · เผาเพิ่ม ${fmt(r.burn)} kcal${r.lim!==undefined?` · เป้า ${fmt(c.target)}${r.burn?' + '+fmt(r.burn):''} = ${fmt(r.lim)} kcal`:''}</p>`}
+ ${r.lim!==undefined?`<p>${r.diff>0?'เกินไป '+fmt(r.diff)+' kcal':'ต่ำกว่าเป้า '+fmt(-r.diff)+' kcal'}</p>`:''}
+ ${r.st==='low'?'<p class="note">กินน้อยกว่าขั้นต่ำที่ปลอดภัย ถ้าบันทึกครบแล้ว ควรกินให้ถึงเป้าเพื่อไม่ให้เสียกล้ามเนื้อ</p>':''}
+ <div class="row" style="margin-top:8px"><button class="sm" id="calgo">เปิดบันทึกวันนั้น</button></div></div>`;
+}
+$('#calp').addEventListener('click',()=>{calMo--;if(calMo<0){calMo=11;calY--}calSel=null;renderCal()});
+$('#caln').addEventListener('click',()=>{calMo++;if(calMo>11){calMo=0;calY++}calSel=null;renderCal()});
+$('#calg').addEventListener('click',e=>{const b=e.target.closest('[data-cal]');if(!b)return;calSel=calSel===b.dataset.cal?null:b.dataset.cal;renderCal()});
+$('#cald').addEventListener('click',e=>{if(e.target.id!=='calgo'||!calSel)return;view=calSel;render();location.hash='today';window.scrollTo({top:0,behavior:'smooth'})});
 /* ---------- render ---------- */
 function render(){
  const isT=view===today();
@@ -654,7 +704,7 @@ function render(){
  }
  if(D.ex.length){h+=`<h3><span>ออกกำลังกาย</span><span>−${fmt(burn)}</span></h3>`+D.ex.map(e=>`<div class="ent"><div>${esc(e.n)}<small>${fmt(e.min)} นาที</small></div><b>−${fmt(e.k)}</b><button data-del="e:${esc(e.id)}" aria-label="ลบ">×</button></div>`).join('')}
  $('#log').innerHTML=h||'<p class="empty">ยังไม่มีบันทึก ค้นหาอาหารทางซ้ายแล้วแตะเพื่อเพิ่ม</p>';
- renderRecent();renderWeek();renderMe();renderNeeds();renderGuide();renderSug();renderInt();renderWater();
+ renderRecent();renderWeek();renderMe();renderNeeds();renderGuide();renderSug();renderInt();renderWater();renderCal();
 }
 
 function renderRecent(){
@@ -676,7 +726,7 @@ function search(){
 function addFood(n,u,k1){
  const q=+$('#qty').value;
  day(view).foods.push({id:uid(),n,u,q,k:Math.round(k1*q),m:$('#meal').value,t:Date.now()});
- changed(dayId(view));toast('เพิ่ม '+n+' แล้ว',null);
+ changed();toast('เพิ่ม '+n+' แล้ว',null);
 }
 
 /* toast + undo */
@@ -707,7 +757,7 @@ function tick(){
 }
 function finish(complete){
  clearInterval(run);run=null;
- if(elapsed>=60){const min=Math.round(elapsed/60);day(today()).ex.push({id:uid(),n:plan.n,min,k:Math.round(burnAcc),t:Date.now()});view=today();changed(dayId(today()));toast((complete?'จบโปรแกรม! ':'')+'บันทึก '+min+' นาที ≈ '+fmt(burnAcc)+' kcal',null)}
+ if(elapsed>=60){const min=Math.round(elapsed/60);day(today()).ex.push({id:uid(),n:plan.n,min,k:Math.round(burnAcc),t:Date.now()});view=today();changed();toast((complete?'จบโปรแกรม! ':'')+'บันทึก '+min+' นาที ≈ '+fmt(burnAcc)+' kcal',null)}
  else if(elapsed)toast('ยังไม่ถึง 1 นาที จึงไม่บันทึก',null);
  build();showStep();$('#pphase').textContent=complete?'เก่งมาก! เลือกโปรแกรมแล้วเริ่มใหม่ได้เลย':'เลือกโปรแกรมด้านล่าง แล้วกดเริ่ม';
 }
@@ -781,7 +831,7 @@ $('#mclose').addEventListener('click',closeMove);
 $('#mdlg').addEventListener('click',e=>{if(e.target.id==='mdlg')closeMove()});
 $('#mtry').addEventListener('click',()=>{const k=$('#mtry').dataset.mv;closeMove();usePlan({id:'one',n:'ฝึก'+MOVES[k].n,d:'',w:40,r:20,k:3,m:[k]})});
 $('#act').innerHTML=OTHER.map((a,i)=>`<option value="${i}">${a[0]}</option>`).join('');
-$('#aadd').addEventListener('click',()=>{const a=OTHER[+$('#act').value];const min=Math.max(1,Math.min(600,+$('#amin').value||0));const k=a[1]*3.5*kg()/200*min;day(view).ex.push({id:uid(),n:a[0],min,k:Math.round(k),t:Date.now()});changed(dayId(view));toast('บันทึก'+a[0]+' '+min+' นาที ≈ '+fmt(k)+' kcal',null)});
+$('#aadd').addEventListener('click',()=>{const a=OTHER[+$('#act').value];const min=Math.max(1,Math.min(600,+$('#amin').value||0));const k=a[1]*3.5*kg()/200*min;day(view).ex.push({id:uid(),n:a[0],min,k:Math.round(k),t:Date.now()});changed();toast('บันทึก'+a[0]+' '+min+' นาที ≈ '+fmt(k)+' kcal',null)});
 function renderWeek(){
  const ks=[...Array(7)].map((_,i)=>shift(today(),i-6));
  const v=ks.map(k=>(S.days[k]?S.days[k].ex:[]).reduce((a,e)=>a+e.min,0));
@@ -923,7 +973,7 @@ $('#sugl').addEventListener('click',e=>{
  const b=e.target.closest('[data-sug]');if(!b){if(p){sugSel=+p.dataset.pick;renderSug();}return}
  const[r,ix]=b.dataset.sug.split(':');const s=SETS[r][+ix];const m=sugM;
  for(const[n,q] of s[1]){const f=F(n);day(today()).foods.push({id:uid(),n:f.n,u:f.u,q,k:Math.round(f.k*q),m,t:Date.now()})}
- view=today();changed(dayId(today()));toast('เพิ่มชุดนี้ลง'+MEALS[m]+'ของวันนี้แล้ว',null);
+ view=today();changed();toast('เพิ่มชุดนี้ลง'+MEALS[m]+'ของวันนี้แล้ว',null);
 });
 $('#sugmore').addEventListener('click',()=>{sugPrev=new Set(sugShown);sugSeed=1+Math.floor(Math.random()*2147483000);sugOff=0;sugSel=0;renderSug()});
 $('#sugm').addEventListener('click',e=>{const b=e.target.closest('[data-sm]');if(!b)return;sugM=b.dataset.sm;sugOff=0;sugSel=0;sugSeed=0;renderSug()});
@@ -940,11 +990,15 @@ $('#pf').addEventListener('submit',e=>{
  const p={s:$('#ps').value,a:+$('#pa').value,h:+$('#ph').value,w:+$('#pw').value,act:+$('#pact').value,r:$('#preg').value,g:+$('#pg').value||null,pace:+$('#ppace').value};
  if(!p.a||!p.h||!p.w)return;
  p.x=S.profile&&S.profile.x||null;p.xw=S.profile&&S.profile.xw||null;p.xh=!!(S.profile&&S.profile.xh);S.profile=p;
- const t=today();if(day(t).w!==p.w){day(t).w=p.w;saveLocal();push(dayId(t))}
- changed('profile');$('#psaved').textContent='บันทึกแล้ว';setTimeout(()=>$('#psaved').textContent='',2000);
+ const t=today();if(day(t).w!==p.w){day(t).w=p.w;saveLocal()}
+ changed();$('#psaved').textContent='บันทึกแล้ว';setTimeout(()=>$('#psaved').textContent='',2000);
 });
+let calcMore=false;
+$('#calc').addEventListener('toggle',e=>{if(e.target.matches('details.info'))calcMore=e.target.open},true);
+$('#pfd').querySelector('summary').addEventListener('click',()=>{$('#pfd').dataset.u='1'});
 function renderMe(){
  const c=calc();const p=S.profile;
+ if($('#pfd').dataset.u!=='1'&&!(document.activeElement&&document.activeElement.closest('#pf')))$('#pfd').open=!p;
  if(c){
   const toGo=p.g&&c.w>p.g?c.w-p.g:0;const wk=toGo?Math.ceil(toGo/p.pace):0;
   const eta=wk?(()=>{const d=new Date();d.setDate(d.getDate()+wk*7);return MON[d.getMonth()]+' '+(d.getFullYear()+543)})():'';
@@ -954,14 +1008,13 @@ function renderMe(){
    <div><b>${c.bmi.toFixed(1)}</b>BMI · ${bmiCat(c.bmi)}</div>
    ${toGo?`<div><b>${toGo.toFixed(1)} กก.</b>อีก ~${wk} สัปดาห์ (${eta})</div>`:''}
   </div>
-  <p>ร่างกายเผาผลาญขณะพัก (BMR) ประมาณ ${fmt(c.bmr)} kcal คูณระดับกิจกรรมได้ ${fmt(c.tdee)} kcal ลบ ${fmt(c.def)} kcal ต่อวัน เพื่อลดประมาณ ${c.ix?'0.5–1 กก. ต่อสัปดาห์ (โหมดเร่งด่วน)':p.pace+' กก. ต่อสัปดาห์'} (ไขมัน 1 กก. ≈ 7,700 kcal)</p>
-  ${c.floorHit?`<p class="setup">เป้าหมายถูกปรับขึ้นเป็น ${fmt(c.floor)} kcal ซึ่งเป็นขั้นต่ำที่ปลอดภัย ลองเลือกความเร็วที่ช้าลง หรือเพิ่มการออกกำลังกายแทนการกินน้อยลง</p>`:''}
-  <p class="note">สูตร Mifflin-St Jeor · เกณฑ์ BMI สำหรับคนเอเชีย (ปกติ 18.5–22.9)</p>`;
+  <details class="info"${calcMore?' open':''}><summary>ที่มาของตัวเลข</summary><p>ร่างกายเผาผลาญขณะพัก (BMR) ประมาณ ${fmt(c.bmr)} kcal คูณระดับกิจกรรมได้ ${fmt(c.tdee)} kcal ลบ ${fmt(c.def)} kcal ต่อวัน เพื่อลดประมาณ ${c.ix?'0.5–1 กก. ต่อสัปดาห์ (โหมดเร่งด่วน)':p.pace+' กก. ต่อสัปดาห์'} (ไขมัน 1 กก. ≈ 7,700 kcal)</p><p>สูตร Mifflin-St Jeor · เกณฑ์ BMI สำหรับคนเอเชีย (ปกติ 18.5–22.9)</p></details>
+  ${c.floorHit?`<p class="setup">เป้าหมายถูกปรับขึ้นเป็น ${fmt(c.floor)} kcal ซึ่งเป็นขั้นต่ำที่ปลอดภัย ลองเลือกความเร็วที่ช้าลง หรือเพิ่มการออกกำลังกายแทนการกินน้อยลง</p>`:''}`;
  }
  if(!$('#wd').value)$('#wd').value=today();
  drawW();
 }
-$('#wadd').addEventListener('click',()=>{const k=$('#wd').value,v=+$('#wv').value;if(!k||!(v>=30&&v<=250))return;const prev=day(k).w;day(k).w=v;$('#wv').value='';changed(dayId(k));toast('บันทึกน้ำหนัก '+v+' กก.',()=>{if(prev)day(k).w=prev;else delete day(k).w;changed(dayId(k))})});
+$('#wadd').addEventListener('click',()=>{const k=$('#wd').value,v=+$('#wv').value;if(!k||!(v>=30&&v<=250))return;const prev=day(k).w;day(k).w=v;$('#wv').value='';changed();toast('บันทึกน้ำหนัก '+v+' กก.',()=>{if(prev)day(k).w=prev;else delete day(k).w;changed()})});
 function drawW(){
  const svg=$('#wchart');const W=svg.clientWidth||600,H=220;
  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
@@ -1017,18 +1070,18 @@ function renderInt(){
  const raw=c.tdee-1000,fl=p.s==='m'?1500:1200;
  st.innerHTML=`<p>เป้าหมายจะเป็น <b>${fmt(Math.round(Math.max(raw,fl)/10)*10)} kcal ต่อวัน</b> (ลดจากที่ร่างกายใช้วันละราว 1,000 kcal แต่ไม่ต่ำกว่า ${fmt(fl)} kcal ซึ่งเป็นขั้นต่ำที่ปลอดภัยเมื่อไม่มีแพทย์ดูแล)</p>
  <div class="gate">${[['g1','ไม่ได้ตั้งครรภ์หรือให้นมบุตร'],['g2','ไม่มีเบาหวาน โรคหัวใจ โรคไต และไม่เคยมีปัญหาการกินผิดปกติ (เช่น อดอาหาร ล้วงคอ)'],['g3','อายุ 18 ปีขึ้นไป และจะหยุดทันทีถ้าหน้ามืด ใจสั่น หรืออ่อนเพลียมาก']].map(([id,t])=>`<label class="gl"><input type="checkbox" id="${id}"> ${t}</label>`).join('')}</div>
- <button id="intGo">เริ่มโหมดเร่งด่วน 28 วัน</button>`;
+ <button class="lime" id="intGo">เริ่มโหมดเร่งด่วน 28 วัน</button>`;
 }
-$('#intL').addEventListener('click',e=>{const b=e.target.closest('[data-ic]');if(!b||b.disabled)return;const D=day(today());D.c={...(D.c||{})};D.c[b.dataset.ic]=!D.c[b.dataset.ic];changed(dayId(today()))});
-document.addEventListener('click',e=>{const h=e.target.closest('[data-ihide]');if(h&&S.profile){S.profile={...S.profile,xh:true};changed('profile');toast('ซ่อนโหมดเร่งด่วนแล้ว กดแสดงได้ที่หน้าตัวฉัน',()=>{S.profile={...S.profile,xh:false};changed('profile')})}});
-$('#intShow').addEventListener('click',()=>{S.profile={...S.profile,xh:false};changed('profile')});
+$('#intL').addEventListener('click',e=>{const b=e.target.closest('[data-ic]');if(!b||b.disabled)return;const D=day(today());D.c={...(D.c||{})};D.c[b.dataset.ic]=!D.c[b.dataset.ic];changed()});
+document.addEventListener('click',e=>{const h=e.target.closest('[data-ihide]');if(h&&S.profile){S.profile={...S.profile,xh:true};changed();toast('ซ่อนโหมดเร่งด่วนแล้ว กดแสดงได้ที่หน้าตัวฉัน',()=>{S.profile={...S.profile,xh:false};changed()})}});
+$('#intShow').addEventListener('click',()=>{S.profile={...S.profile,xh:false};changed()});
 $('#intW').addEventListener('click',()=>{const p=PLANS.find(x=>x.id===$('#intW').dataset.plan);if(p)usePlan(p)});
 $('#v-me').addEventListener('click',e=>{
  if(e.target.id==='intGo'){
   if(!['g1','g2','g3'].every(id=>$('#'+id).checked)){toast('กรุณาอ่านและติ๊กครบทั้ง 3 ข้อก่อน',null);return}
-  S.profile={...S.profile,x:today(),xw:latestW()};changed('profile');toast('เริ่มโหมดเร่งด่วนแล้ว สู้ๆ ครับ',null);location.hash='today';
+  S.profile={...S.profile,x:today(),xw:latestW()};changed();toast('เริ่มโหมดเร่งด่วนแล้ว สู้ๆ ครับ',null);location.hash='today';
  }
- if(e.target.id==='intStop'){const old=S.profile.x;S.profile={...S.profile,x:null};changed('profile');toast('หยุดโหมดเร่งด่วนแล้ว',()=>{S.profile={...S.profile,x:old};changed('profile')})}
+ if(e.target.id==='intStop'){const old=S.profile.x;S.profile={...S.profile,x:null};changed();toast('หยุดโหมดเร่งด่วนแล้ว',()=>{S.profile={...S.profile,x:old};changed()})}
 });
 /* ---------- water ---------- */
 const GL=250;
@@ -1039,19 +1092,90 @@ function renderWater(){
  $('#wtg').innerHTML=[...Array(Math.max(n,f))].map((_,i)=>`<svg viewBox="0 0 20 28" aria-hidden="true" class="${i<f?'on':''}"><path d="M3 3 L5 25 H15 L17 3Z" class="gl0"/>${i<f?'<path d="M4.2 9 L5.6 24 H14.4 L15.8 9Z" class="gl1"/>':''}</svg>`).join('');
  $('#wtm').disabled=!v;
 }
-function addWater(d){const D=day(view);const h=[...(D.wh||[])];if(d>0)h.push(d);else d=-(h.pop()||GL);D.wh=h;D.wt=Math.max(0,(D.wt||0)+d);changed(dayId(view))}
+function addWater(d){const D=day(view);const h=[...(D.wh||[])];if(d>0)h.push(d);else d=-(h.pop()||GL);D.wh=h;D.wt=Math.max(0,(D.wt||0)+d);changed()}
 document.querySelector('.wb').addEventListener('click',e=>{const b=e.target.closest('[data-wt]');if(b)addWater(+b.dataset.wt)});
 $('#wtm').addEventListener('click',()=>addWater(-GL));
+/* ---------- backup / restore ---------- */
+const BKAPP='slim-backup';
+const num=(v,lo,hi)=>{const n=typeof v==='number'?v:NaN;return n>=lo&&n<=hi?n:null};
+const str=(v,n)=>typeof v==='string'?v.slice(0,n):'';
+const isDay=k=>/^\d{4}-\d\d-\d\d$/.test(k)&&dkey(parseD(k))===k;
+const okId=v=>typeof v==='string'&&/^[\w-]{1,40}$/.test(v)?v:uid();
+// อ่านเฉพาะข้อมูลที่แอพรู้จัก เพราะไฟล์อาจถูกแก้หรือเสียมา
+function cleanData(j){
+ if(!j||typeof j!=='object'||!j.days||typeof j.days!=='object'||Array.isArray(j.days))return null;
+ const arr=v=>Array.isArray(v)?v.filter(x=>x&&typeof x==='object'):[];
+ const out={profile:null,days:{}};const p=j.profile;
+ if(p&&typeof p==='object'){
+  const a=num(p.a,1,120),h=num(p.h,100,250),w=num(p.w,20,400);
+  if(a&&h&&w&&(p.s==='m'||p.s==='f'))out.profile={s:p.s,a,h,w,act:ACT.some(x=>x[0]===p.act)?p.act:1.2,r:Object.hasOwn(REG,p.r)?p.r:'',g:num(p.g,20,400),pace:[.25,.5,.75].includes(p.pace)?p.pace:.5,x:typeof p.x==='string'&&isDay(p.x)?p.x:null,xw:num(p.xw,20,400),xh:!!p.xh};
+ }
+ for(const k of Object.keys(j.days)){
+  const d=j.days[k];if(!isDay(k)||!d||typeof d!=='object')continue;
+  const o={
+   foods:arr(d.foods).filter(f=>num(f.k,0,50000)!==null).map(f=>({id:okId(f.id),n:str(f.n,120)||'อาหาร',u:str(f.u,120),q:num(f.q,.01,100)||1,k:f.k,m:Object.hasOwn(MEALS,f.m)?f.m:'s',t:num(f.t,0,9e15)||0})),
+   ex:arr(d.ex).filter(e=>num(e.k,0,50000)!==null&&num(e.min,0,1440)!==null).map(e=>({id:okId(e.id),n:str(e.n,120)||'ออกกำลังกาย',min:e.min,k:e.k,t:num(e.t,0,9e15)||0}))};
+  const w=num(d.w,20,400);if(w)o.w=w;
+  const wt=num(d.wt,0,50000);if(wt)o.wt=wt;
+  if(Array.isArray(d.wh)){const wh=d.wh.filter(x=>num(x,1,5000)!==null);if(wh.length)o.wh=wh}
+  if(d.c&&typeof d.c==='object'){const c={};for(const[x] of ICHK)if(d.c[x]===true)c[x]=true;if(Object.keys(c).length)o.c=c}
+  if(hasLog(o))out.days[k]=o;
+ }
+ return out.profile||Object.keys(out.days).length?out:null;
+}
+const hasLog=d=>!!(d.foods.length||d.ex.length||d.w||d.wt||d.c);
+const nDays=x=>Object.keys(x.days).filter(k=>hasLog(x.days[k])).length;
+function renderBk(){
+ let at=0;try{at=+localStorage.getItem('slim.backup.at')||0}catch(e){}
+ $('#bkat').textContent=at?'สำรองล่าสุด '+dLabel(dkey(new Date(at))):'ยังไม่เคยสำรองข้อมูล';
+}
+function bkDone(){try{localStorage.setItem('slim.backup.at',Date.now())}catch(e){}renderBk()}
+$('#bkgo').addEventListener('click',async()=>{
+ if(!S.profile&&!nDays(S)){toast('ยังไม่มีข้อมูลให้สำรอง',null);return}
+ // ใช้ .txt เพราะหน้าต่างแชร์ของ Android ไม่รับ .json
+ const name='slim-backup-'+today()+'.txt';
+ const file=new File([JSON.stringify({app:BKAPP,v:1,at:Date.now(),data:S})],name,{type:'text/plain'});
+ if(matchMedia('(pointer: coarse)').matches&&navigator.canShare&&navigator.canShare({files:[file]})){
+  try{await navigator.share({files:[file]});bkDone();toast('ส่งไฟล์สำรองแล้ว',null);return}
+  catch(e){if(e&&e.name==='AbortError')return}
+ }
+ const u=URL.createObjectURL(file);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+ bkDone();toast('ดาวน์โหลดไฟล์สำรองแล้ว',null);
+});
+let bkNew=null,bkOld=null;
+$('#bkopen').addEventListener('click',()=>$('#bkfile').click());
+$('#bkfile').addEventListener('change',async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;
+ let j=null;try{if(f.size<2e7)j=JSON.parse(await f.text())}catch(_){}
+ bkNew=j&&j.app===BKAPP?cleanData(j.data):null;
+ if(!bkNew){$('#bkout').innerHTML='<div class="card">ไฟล์นี้ไม่ใช่ไฟล์สำรองของแอพ หรือไฟล์เสีย ข้อมูลในเครื่องยังอยู่เหมือนเดิม</div>';return}
+ const ks=Object.keys(bkNew.days).sort(),at=num(j.at,1,8e15);
+ $('#bkout').innerHTML=`<div class="card"><p><b>ไฟล์นี้มีบันทึก ${nDays(bkNew)} วัน</b>${ks.length?` (ล่าสุด ${dLabel(ks[ks.length-1])})`:''}${at?`<br>สำรองเมื่อ ${dLabel(dkey(new Date(at)))}`:''}</p><p>${S.profile||nDays(S)?`ข้อมูลในเครื่องนี้ (${nDays(S)} วัน) จะถูกแทนที่ด้วยข้อมูลจากไฟล์`:'เครื่องนี้ยังไม่มีข้อมูล'}</p><div class="btns"><button id="bkyes">กู้คืน</button><button class="alt" id="bkno">ยกเลิก</button></div></div>`;
+});
+function useData(d){
+ const old=S;S=d;
+ try{localStorage.setItem('slim.v1',JSON.stringify(S))}catch(e){S=old;toast('บันทึกลงเครื่องไม่ได้ ข้อมูลเดิมยังอยู่',null);return false}
+ view=today();calY=null;calSel=null;if(!S.profile)$('#pf').reset();fillProfile();render();return true;
+}
+$('#bkout').addEventListener('click',e=>{
+ const id=e.target.id;
+ if(id==='bkno'){bkNew=null;$('#bkout').innerHTML=''}
+ if(id==='bkyes'&&bkNew){const old=S;if(!useData(bkNew))return;bkOld=old;bkNew=null;$('#bkout').innerHTML='<div class="card"><p><b>กู้คืนแล้ว</b></p><button class="alt" id="bkundo">ย้อนกลับไปข้อมูลเดิม</button></div>'}
+ if(id==='bkundo'&&bkOld&&useData(bkOld)){bkOld=null;$('#bkout').innerHTML='<div class="card">ย้อนกลับไปข้อมูลเดิมแล้ว</div>'}
+});
+renderBk();
+// ขอให้เบราว์เซอร์ไม่ลบข้อมูลเองเมื่อพื้นที่เครื่องใกล้เต็ม
+if(S.profile&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 /* ---------- events ---------- */
 $('#fq').addEventListener('input',search);
-$('#fres').addEventListener('click',e=>{const b=e.target.closest('[data-food]');if(!b)return;const f=FOOD[+b.dataset.food];addFood(f.n,f.u,f.k)});
+$('#fres').addEventListener('click',e=>{const b=e.target.closest('[data-food]');if(!b)return;const f=FOOD[+b.dataset.food];addFood(f.n,f.u,f.k);$('#fq').value='';search()});
 $('#recent').addEventListener('click',e=>{const b=e.target.closest('[data-rec]');if(!b)return;const f=$('#recent').recent[+b.dataset.rec];addFood(f.n,f.u,f.k/(f.q||1))});
 $('#cadd').addEventListener('click',()=>{const n=$('#cn').value.trim(),k=+$('#ck').value;if(!n||!(k>=0))return;$('#qty').value='1';addFood(n,'กำหนดเอง',k);$('#cn').value='';$('#ck').value=''});
 $('#log').addEventListener('click',e=>{
  const b=e.target.closest('[data-del]');if(!b)return;
  const[t,id]=b.dataset.del.split(':');const k=view;const arr=t==='f'?day(k).foods:day(k).ex;
- const i=arr.findIndex(x=>x.id===id);if(i<0)return;const [it]=arr.splice(i,1);changed(dayId(k));
- toast('ลบ '+it.n+' แล้ว',()=>{arr.splice(i,0,it);changed(dayId(k))});
+ const i=arr.findIndex(x=>x.id===id);if(i<0)return;const [it]=arr.splice(i,1);changed();
+ toast('ลบ '+it.n+' แล้ว',()=>{arr.splice(i,0,it);changed()});
 });
 $('#prev').addEventListener('click',()=>{view=shift(view,-1);render()});
 $('#next').addEventListener('click',()=>{if(view<today()){view=shift(view,1);render()}});
@@ -1064,7 +1188,7 @@ function route(){
  if(r==='me')drawW();
 }
 window.addEventListener('hashchange',route);
-/* ---------- chat bot: น้องแตงกวา ---------- */
+/* ---------- chat bot: น้องกิมจิ ---------- */
 {
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const mealNow=()=>{const h=new Date().getHours();return h>=22||h<5?'s':h<10?'b':h<14?'l':h<17?'s':'d'};
@@ -1084,7 +1208,7 @@ function reply(q){
  const x=ctx(),t=q.trim(),chips=[];let r;
  const water=()=>chips.push({t:"ดื่มน้ำ 1 แก้ว 💧",act:"water"});
  const f=findFood(t);
- if(/ขอบคุณ|ขอบใจ/.test(t))r=pick(["ด้วยความยินดี 🥒","สู้ ๆ นะ เป็นกำลังใจให้","หิวเมื่อไหร่มาบ่นใหม่ได้เลย"]);
+ if(/ขอบคุณ|ขอบใจ/.test(t))r=pick(["ด้วยความยินดี 🥬","สู้ ๆ นะ เป็นกำลังใจให้","หิวเมื่อไหร่มาบ่นใหม่ได้เลย"]);
  else if(/อด|ไม่กิน|งดข้าว|ไม่ทานข้าว|กินน้อยๆ|กินให้น้อยที่สุด/.test(t))r=`อย่าอดอาหารนะ 🥺 ร่างกายต้องการพลังงานอย่างน้อยราววันละ ${fmt(x.floor)} kcal ไม่งั้นจะหิวหนักแล้วกินเยอะทีหลัง และเผาผลาญช้าลง\nกินให้ครบมื้อ เน้นโปรตีนกับผัก จะอิ่มนานกว่า\n${kcalLine(x)}`;
  else if(f&&/กิน|ทาน|ซื้อ|สั่ง|ไป|แล้ว|มา/.test(t)){r=`${pick(["อร่อยไหม 😋","ได้กินแล้วดีเลย","โอเค!"])} ${f.n} (${f.u}) ประมาณ ${fmt(f.k)} kcal\nจะให้บันทึกเป็น${MEALS[mealNow()]}เลยไหม`;chips.push({t:`บันทึก ${f.n} ${fmt(f.k)} kcal`,act:"food",f})}
  else if(/เหลือ|กี่แคล|แคลอรี่|แคล/.test(t))r=kcalLine(x)+(x.c?`\nเป้าหมายวันนี้ ${fmt(x.c.target)} kcal · ออกกำลังกายเผาไป ${fmt(x.burn)} kcal`:"");
@@ -1093,8 +1217,8 @@ function reply(q){
  else if(/ท้อ|ไม่ลด|ไม่ลง|เบื่อ|เครียด|อ้วน|เหนื่อย|ขี้เกียจ/.test(t))r=pick(["เข้าใจเลย ลดน้ำหนักมันไม่ได้ลงทุกวัน 🫂","เก่งมากแล้วที่ยังพยายามอยู่"])+(x.lost>0.2?`\nตั้งแต่เริ่มบันทึก ลดไปแล้ว ${x.lost.toFixed(1)} กก. นะ!`:"")+`\nน้ำหนักขึ้นลงวันต่อวันได้ 1–2 กก. จากน้ำในร่างกาย ดูแนวโน้มเป็นสัปดาห์ดีกว่า\nวันนี้ดื่มน้ำ นอนให้พอ ขยับตัวสักหน่อยก็พอแล้ว`;
  else if(x.night&&/หิว|ดึก|นอนไม่หลับ/.test(t)){const s=snack(Math.min(150,Math.max(60,x.left||150)));r=pick(["หิวตอนดึกทรมานจริง 🌙","ดึกแล้วยังไม่นอนอีก"])+`\nลองดื่มน้ำอุ่น 1 แก้วก่อน แล้วรอ 10 นาที${s?`\nถ้ายังหิว กินเบา ๆ อย่าง ${s}`:""}\nแล้วรีบนอนนะ นอนน้อยทำให้หิวเก่งกว่าเดิม\n${kcalLine(x)}`;water()}
  else if(/หิว|ท้องร้อง|กินอะไรดี|กินไรดี|ยังไม่ได้กิน|อยากกิน/.test(t)){const mx=x.left==null?250:Math.max(60,Math.min(250,x.left));const s=snack(mx);
-  r=pick(["หิวเหมือนกันเลย 🥒","ท้องร้องแล้วใช่ไหม","มาถูกที่แล้ว"])+`\n${kcalLine(x)}\nลองดื่มน้ำก่อน 1 แก้ว บางทีร่างกายกระหายแต่คิดว่าหิว${s?`\nถ้ายังหิว ลอง ${s}`:""}${x.left!=null&&x.left>400?`\nหรือถ้าถึงเวลาอาหารแล้ว ไปดูเมนูแนะนำในหน้า “กินอย่างไร” ได้เลย`:""}`;water()}
- else r=pick(["ฟังอยู่นะ 🥒 บ่นมาได้เลย","โอ๋ ๆ","อืมม เข้าใจ ๆ"])+`\nถ้าหิวพิมพ์ “หิว” อยากรู้ว่ากินได้อีกเท่าไหร่พิมพ์ “เหลือกี่แคล” หรือบอกว่ากินอะไรไป เช่น “กินข้าวมันไก่ไป”`;
+  r=pick(["หิวเหมือนกันเลย 🥬","ท้องร้องแล้วใช่ไหม","มาถูกที่แล้ว"])+`\n${kcalLine(x)}\nลองดื่มน้ำก่อน 1 แก้ว บางทีร่างกายกระหายแต่คิดว่าหิว${s?`\nถ้ายังหิว ลอง ${s}`:""}${x.left!=null&&x.left>400?`\nหรือถ้าถึงเวลาอาหารแล้ว ไปดูเมนูแนะนำในหน้า “กินอย่างไร” ได้เลย`:""}`;water()}
+ else r=pick(["ฟังอยู่นะ 🥬 บ่นมาได้เลย","โอ๋ ๆ","อืมม เข้าใจ ๆ"])+`\nถ้าหิวพิมพ์ “หิว” อยากรู้ว่ากินได้อีกเท่าไหร่พิมพ์ “เหลือกี่แคล” หรือบอกว่ากินอะไรไป เช่น “กินข้าวมันไก่ไป”`;
  return{r,chips}}
 let hist=[];try{hist=JSON.parse(localStorage.getItem('slim.chat')||'[]')}catch(e){}
 const saveH=()=>{try{localStorage.setItem('slim.chat',JSON.stringify(hist.slice(-40)))}catch(e){}};
@@ -1107,7 +1231,7 @@ function openChat(){
  $('#chatLog').innerHTML='';for(const m of hist.slice(-30)){const d=document.createElement('div');d.className='msg '+m.w;d.textContent=m.t;$('#chatLog').appendChild(d)}
  const dl=$('#chatdlg');if(dl.showModal)dl.showModal();else dl.setAttribute('open','');qr();
  let at=0;try{at=+localStorage.getItem('slim.chat.at')||0}catch(e){}
- if(!hist.length||Date.now()-at>3*3600e3){const x=ctx();add('bot',(x.night?'ยังไม่นอนอีก 🌙 ':'สวัสดี 🥒 ')+pick(['หิวแล้วใช่ไหม บ่นมาได้เลย','วันนี้เป็นยังไงบ้าง','มีอะไรอยากบ่นไหม'])+'\n'+kcalLine(x))}
+ if(!hist.length||Date.now()-at>3*3600e3){const x=ctx();add('bot',(x.night?'ยังไม่นอนอีก 🌙 ':'สวัสดี 🥬 ')+pick(['หิวแล้วใช่ไหม บ่นมาได้เลย','วันนี้เป็นยังไงบ้าง','มีอะไรอยากบ่นไหม'])+'\n'+kcalLine(x))}
  try{localStorage.setItem('slim.chat.at',Date.now())}catch(e){}
  setTimeout(()=>{$('#chatLog').scrollTop=1e9},50)}
 $('#chatBtn').addEventListener('click',openChat);
@@ -1115,8 +1239,8 @@ $('#chatX').addEventListener('click',()=>{const d=$('#chatdlg');if(d.close)d.clo
 $('#chatForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#chatIn').value.trim();if(!v)return;$('#chatIn').value='';say(v)});
 $('#chatQR').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.i!=null){const c=pend[+b.dataset.i];const t=today();
-  if(c.act==='water'){const D=day(t);D.wh=[...(D.wh||[]),250];D.wt=(D.wt||0)+250;changed(dayId(t));add('bot','บันทึกน้ำ 250 มล. แล้ว 💧 วันนี้ดื่มไป '+fmt(D.wt)+' มล.');qr()}
-  else if(c.act==='food'){const f=c.f;day(t).foods.push({id:uid(),n:f.n,u:f.u,q:1,k:f.k,m:mealNow(),t:Date.now()});changed(dayId(t));add('bot',`บันทึก ${f.n} ${fmt(f.k)} kcal แล้ว ✅\n`+kcalLine(ctx()));qr()}
+  if(c.act==='water'){const D=day(t);D.wh=[...(D.wh||[]),250];D.wt=(D.wt||0)+250;changed();add('bot','บันทึกน้ำ 250 มล. แล้ว 💧 วันนี้ดื่มไป '+fmt(D.wt)+' มล.');qr()}
+  else if(c.act==='food'){const f=c.f;day(t).foods.push({id:uid(),n:f.n,u:f.u,q:1,k:f.k,m:mealNow(),t:Date.now()});changed();add('bot',`บันทึก ${f.n} ${fmt(f.k)} kcal แล้ว ✅\n`+kcalLine(ctx()));qr()}
   return}
  say(b.textContent)});
 }
